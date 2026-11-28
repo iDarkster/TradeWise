@@ -12,7 +12,7 @@ import { ApiError, ErrorCode } from "./apiError.js";
 export type FieldErrors = Record<string, string>;
 
 /** Raised when one field fails to parse. */
-class FieldError extends Error {
+export class FieldError extends Error {
   constructor(
     readonly field: string,
     readonly message: string,
@@ -38,7 +38,7 @@ export interface Validator<T> {
   readonly optional: boolean;
 }
 
-class ValidatorImpl<T> implements Validator<T> {
+export class ValidatorImpl<T> implements Validator<T> {
   readonly optional: boolean;
 
   constructor(
@@ -53,8 +53,15 @@ class ValidatorImpl<T> implements Validator<T> {
   }
 }
 
-function fail(field: string, message: string): never {
+export function fail(field: string, message: string): never {
   throw new FieldError(field, message);
+}
+
+export function customValidator<T>(
+  parser: (value: unknown, field: string) => T,
+  optional = false,
+): Validator<T> {
+  return new ValidatorImpl<T>(parser, optional);
 }
 
 function expectString(value: unknown, field: string): string {
@@ -147,6 +154,66 @@ export function usernameValue(): Validator<string> {
 
     return trimmed;
   });
+}
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export interface SlugOptions {
+  min?: number;
+  max?: number;
+}
+
+/**
+ * Validates a URL-friendly slug.
+ *
+ * Strict lowercase kebab-case (e.g., "technical-analysis-101").
+ * Must contain only lowercase alphanumeric characters and single hyphens.
+ * Cannot start or end with a hyphen or have consecutive hyphens.
+ * Defaults to 3-128 characters.
+ */
+export function slugValue(options: SlugOptions = {}): Validator<string> {
+  const min = options.min ?? 3;
+  const max = options.max ?? 128;
+
+  return new ValidatorImpl<string>((value, field) => {
+    const parsed = expectString(value, field).trim();
+
+    if (parsed.length < min) {
+      fail(field, `Must be at least ${min} characters long.`);
+    }
+
+    if (parsed.length > max) {
+      fail(field, `Must be at most ${max} characters long.`);
+    }
+
+    if (!SLUG_PATTERN.test(parsed)) {
+      fail(
+        field,
+        "Must be in lowercase kebab-case (letters, numbers, and single hyphens).",
+      );
+    }
+
+    return parsed;
+  });
+}
+
+/**
+ * Normalizes an arbitrary string into a valid kebab-case slug:
+ * 1. Trim whitespace, convert to lowercase.
+ * 2. Decompose accented/diacritic characters to ASCII.
+ * 3. Replace non-alphanumeric characters with hyphens.
+ * 4. Collapse consecutive hyphens into one.
+ * 5. Strip leading and trailing hyphens.
+ */
+export function normalizeSlug(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 export const PASSWORD_MIN_LENGTH = 8;
@@ -253,6 +320,45 @@ export function uuidValue(): Validator<string> {
     }
 
     return trimmed.toLowerCase();
+  });
+}
+
+export interface UuidArrayOptions {
+  min?: number;
+  max?: number;
+  unique?: boolean;
+}
+
+/**
+ * Validates an array of UUID strings.
+ */
+export function uuidArrayValue(
+  options: UuidArrayOptions = {},
+): Validator<string[]> {
+  const uuidValidator = uuidValue();
+
+  return new ValidatorImpl<string[]>((value, field) => {
+    if (!Array.isArray(value)) {
+      fail(field, "Must be an array of identifiers.");
+    }
+
+    if (options.min !== undefined && value.length < options.min) {
+      fail(field, `Must contain at least ${options.min} items.`);
+    }
+
+    if (options.max !== undefined && value.length > options.max) {
+      fail(field, `Must contain at most ${options.max} items.`);
+    }
+
+    const seen = new Set<string>();
+    return value.map((entry, index) => {
+      const parsed = uuidValidator.parse(entry, `${field}[${index}]`);
+      if (options.unique && seen.has(parsed)) {
+        fail(`${field}[${index}]`, "Duplicate identifier is not allowed.");
+      }
+      seen.add(parsed);
+      return parsed;
+    });
   });
 }
 
@@ -371,6 +477,28 @@ export function objectValue<S extends Shape>(
     }
 
     return parseShape(shape, value, { ...options, prefix: field });
+  });
+}
+
+/**
+ * Validates a JSON configuration object.
+ * Rejects primitives, arrays, null, or undefined.
+ * Optionally executes a custom validator callback to parse and validate type-specific configs.
+ */
+export function jsonConfigValue<T = Record<string, unknown>>(
+  customValidatorFn?: (val: Record<string, unknown>, field: string) => T,
+): Validator<T> {
+  return new ValidatorImpl<T>((value, field) => {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      fail(field, "Must be a JSON object.");
+    }
+
+    const record = value as Record<string, unknown>;
+    if (customValidatorFn) {
+      return customValidatorFn(record, field);
+    }
+
+    return record as unknown as T;
   });
 }
 

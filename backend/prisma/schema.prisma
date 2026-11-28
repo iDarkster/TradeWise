@@ -33,6 +33,21 @@ enum LessonProgressStatus {
   COMPLETED
 }
 
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ContentBlockType {
+  MARKDOWN
+  IMAGE
+  VIDEO
+  CALLOUT
+  CODE
+  SCENARIO
+}
+
 enum QuestionType {
   SINGLE_CHOICE
 }
@@ -193,9 +208,15 @@ model Module {
   createdById String @db.Uuid
   updatedById String @db.Uuid
 
-  title      String
-  status     String
-  orderIndex Int
+  slug        String        @unique @db.VarChar(128)
+  title       String        @db.VarChar(255)
+  description String?       @db.Text
+  status      ContentStatus @default(DRAFT)
+  orderIndex  Int           @default(0)
+
+  publishedAt DateTime? @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
 
   createdBy User @relation("ModuleCreated", fields: [createdById], references: [id])
   updatedBy User @relation("ModuleUpdated", fields: [updatedById], references: [id])
@@ -213,20 +234,48 @@ model Lesson {
   createdById String @db.Uuid
   updatedById String @db.Uuid
 
-  title  String
-  status String
+  slug            String        @db.VarChar(128)
+  title           String        @db.VarChar(255)
+  summary         String?       @db.Text
+  durationMinutes Int?
+  status          ContentStatus @default(DRAFT)
+  orderIndex      Int           @default(0)
+
+  publishedAt DateTime? @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
 
   module    Module @relation(fields: [moduleId], references: [id])
   createdBy User   @relation("LessonCreated", fields: [createdById], references: [id])
   updatedBy User   @relation("LessonUpdated", fields: [updatedById], references: [id])
 
-  quizzes   Quiz[]
-  progress  LessonProgress[]
-  scenarios LessonScenario[]
+  quizzes       Quiz[]
+  progress      LessonProgress[]
+  scenarios     LessonScenario[]
+  contentBlocks LessonContentBlock[]
 
+  @@unique([moduleId, slug])
   @@index([createdById])
   @@index([updatedById])
-  @@index([moduleId, status])
+  @@index([moduleId, status, orderIndex])
+}
+
+model LessonContentBlock {
+  id              String           @id @default(uuid()) @db.Uuid
+  lessonId        String           @db.Uuid
+  type            ContentBlockType
+  orderIndex      Int              @db.Integer
+  markdownContent String?          @db.Text
+  config          Json?            @db.JsonB
+  scenarioId      String?          @db.Uuid
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+
+  lesson   Lesson          @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  scenario MarketScenario? @relation(fields: [scenarioId], references: [id], onDelete: Restrict)
+
+  @@index([lessonId, orderIndex])
+  @@index([scenarioId])
 }
 
 model Quiz {
@@ -291,11 +340,15 @@ model LessonProgress {
   status      LessonProgressStatus @default(NOT_STARTED)
   completedAt DateTime?            @db.Timestamptz(6)
 
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
   user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
 
   @@unique([userId, lessonId])
   @@index([lessonId])
+  @@index([userId, status])
 }
 
 model QuizAttempt {
@@ -351,14 +404,17 @@ model MarketScenario {
   scenarioType   String
   difficulty     Difficulty
   generationType ScenarioGenerationType
+  timeframe      String                 @default("1D") @db.VarChar(16)
 
   createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
   createdBy User? @relation("ScenarioCreated", fields: [createdById], references: [id])
 
-  candles     ScenarioCandle[]
-  questions   Question[]
-  lessonLinks LessonScenario[]
+  candles       ScenarioCandle[]
+  questions     Question[]
+  lessonLinks   LessonScenario[]
+  contentBlocks LessonContentBlock[]
 
   @@index([createdById])
 }
@@ -388,7 +444,7 @@ model LessonScenario {
   displayOrder Int?
 
   lesson   Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  scenario MarketScenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  scenario MarketScenario @relation(fields: [scenarioId], references: [id], onDelete: Restrict)
 
   @@id([lessonId, scenarioId])
   @@index([scenarioId])
