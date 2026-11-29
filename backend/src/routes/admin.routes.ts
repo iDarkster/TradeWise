@@ -10,6 +10,8 @@ import {
   stringValue,
   uuidValue,
 } from "../utils/validation.js";
+import { adminModuleRouter } from "./adminModule.routes.js";
+import { adminLessonRouter } from "./adminLesson.routes.js";
 
 /**
  * Administrator endpoints.
@@ -73,5 +75,8 @@ router.get(
   validateQuery(auditLogQueryShape),
   adminController.listAuditLogs,
 );
+
+router.use("/modules", adminModuleRouter);
+router.use("/lessons", adminLessonRouter);
 
 export { router as adminRouter };

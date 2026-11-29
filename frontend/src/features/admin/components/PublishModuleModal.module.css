@@ -1,0 +1,67 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.description {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: var(--line-height-relaxed);
+  margin: 0;
+}
+
+.noticeBox {
+  padding: var(--space-3) var(--space-4);
+  background-color: rgba(83, 103, 255, 0.08);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(83, 103, 255, 0.2);
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
+  line-height: var(--line-height-relaxed);
+}
+
+.lessonList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+}
+
+.lessonItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.lessonItem:hover {
+  background-color: var(--bg-surface-raised, rgba(0, 0, 0, 0.03));
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--p-green-500);
+}
+
+.lessonTitle {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.errorText {
+  font-size: var(--font-size-xs);
+  color: var(--p-red-500);
+}

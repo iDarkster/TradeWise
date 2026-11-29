@@ -16,6 +16,12 @@ import { AdminLayout } from "../../features/admin/layouts/AdminLayout.js";
 import { AdminUsersPage } from "../../features/admin/pages/AdminUsersPage.js";
 import { AdminUserDetailPage } from "../../features/admin/pages/AdminUserDetailPage.js";
 import { AdminAuditLogsPage } from "../../features/admin/pages/AdminAuditLogsPage.js";
+import { AdminModulesPage } from "../../features/admin/pages/AdminModulesPage.js";
+import { AdminModuleDetailPage } from "../../features/admin/pages/AdminModuleDetailPage.js";
+import { AdminLessonDetailPage } from "../../features/admin/pages/AdminLessonDetailPage.js";
+import { LearningCataloguePage } from "../../features/learning/pages/LearningCataloguePage.js";
+import { ModuleDetailPage } from "../../features/learning/pages/ModuleDetailPage.js";
+import { LessonPage } from "../../features/learning/pages/LessonPage.js";
 import { NotFoundView } from "../../components/feedback/NotFoundView.js";
 
 export const router = createBrowserRouter([
@@ -26,6 +32,20 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <BootstrapPage />,
+      },
+      // Public Learning Routes
+      {
+        path: "learning",
+        children: [
+          {
+            index: true,
+            element: <LearningCataloguePage />,
+          },
+          {
+            path: "modules/:idOrSlug",
+            element: <ModuleDetailPage />,
+          },
+        ],
       },
       // Public-only authentication routes (redirect away if already logged in)
       {
@@ -45,6 +65,10 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
+          {
+            path: "learning/lessons/:id",
+            element: <LessonPage />,
+          },
           {
             path: "settings",
             element: <SettingsLayout />,
@@ -88,6 +112,18 @@ export const router = createBrowserRouter([
               {
                 path: "users/:id",
                 element: <AdminUserDetailPage />,
+              },
+              {
+                path: "learning",
+                element: <AdminModulesPage />,
+              },
+              {
+                path: "learning/modules/:id",
+                element: <AdminModuleDetailPage />,
+              },
+              {
+                path: "learning/lessons/:id",
+                element: <AdminLessonDetailPage />,
               },
               {
                 path: "audit-logs",

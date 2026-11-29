@@ -52,6 +52,46 @@ export async function requireAuth(
   next();
 }
 
+/**
+ * Optional authentication middleware.
+ *
+ * Populates req.auth if a valid session cookie exists, but allows the request
+ * to proceed unauthenticated if no session cookie is present or invalid.
+ */
+export async function optionalAuth(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const rawToken = readSessionCookie(req);
+
+  if (!rawToken) {
+    next();
+    return;
+  }
+
+  const auth = await resolveSession(rawToken);
+
+  if (!auth) {
+    clearSessionCookie(res);
+    next();
+    return;
+  }
+
+  req.auth = auth;
+
+  const touchResult = await touchSession(auth.session);
+
+  if (touchResult.status === "refreshed") {
+    setSessionCookie(res, auth.rawToken);
+  } else if (touchResult.status === "invalid") {
+    clearSessionCookie(res);
+    delete req.auth;
+  }
+
+  next();
+}
+
 /** Requires the authenticated user to hold one of the given roles. */
 export function requireRole(...roles: UserRole[]): RequestHandler {
   return (req, _res, next) => {

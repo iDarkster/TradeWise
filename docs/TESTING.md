@@ -153,10 +153,27 @@ The implementing agent for each module must replace the placeholder with a conci
 
 ### M2 — Learning Management
 
-- **Implemented:** Pending.
-- **Verification actually run:** Pending.
-- **Known gaps / next dependency:** Pending.
-- **Closing agent / date:** Pending.
+- **Implemented:**
+  - Database: ER spec v1.2 with `Module` and `Lesson` schemas (`ContentStatus` enum: `DRAFT`, `PUBLISHED`, `ARCHIVED`), `LessonContentBlock` table supporting 6 block types (`MARKDOWN`, `CALLOUT`, `CODE`, `IMAGE`, `VIDEO`, `SCENARIO`), and `ON DELETE RESTRICT` constraints on scenario references.
+  - Backend Validation & Utility: Reusable schema validators (`learning.validator.ts`) enforcing block-type specific configurations, ordering, slug formatting, and scenario reference constraints.
+  - Backend Admin Management: Admin controllers, services, and routes for module and lesson CRUD, spaced order indexing, and publishing workflows enforcing circular publishing invariants (atomic publishing of parent module with initial draft lessons).
+  - Backend Learner APIs: Learner catalogue, module detail, lesson content delivery (accessible to authenticated learners), lesson progress completion tracking, progress overview aggregations, and educational scenario candle delivery (`/api/learning/lessons/:lessonId/scenarios/:scenarioId`).
+  - Frontend Admin UI: Module listing with live search and status filters (`DRAFT`, `PUBLISHED`, `ARCHIVED`), module detail editor with lesson management, lesson detail editor with publishing restriction guards, content block authoring modal for all 6 block types with live preview, block reordering, and `PublishModuleModal` for atomic publishing.
+  - Frontend Learner UI: Curriculum catalogue with live search, progress summary card, module syllabus view, responsive lesson viewer rendering all 6 content block types, interactive candlestick chart with scenario playback controls (stepping, reset, show-all, annotations), and lesson completion tracking.
+- **Verification actually run:**
+  - Backend integration tests: **361 passed / 361 total** across 16 test files.
+  - Backend typecheck: passed (`tsc --noEmit`, 0 errors).
+  - Backend lint: passed (`npm run lint`, 0 errors).
+  - Backend build: passed (`npm run build`, production output generated).
+  - Frontend unit/integration tests: **80 passed / 80 total** across 6 test suites.
+  - Frontend typecheck: passed (`tsc -b --pretty false`, 0 errors).
+  - Frontend lint: passed (`eslint .`, 0 errors).
+  - Frontend build: passed (`vite build`, production bundle generated).
+  - End-to-end browser smoke test: full 15-point verification executed via Google Chrome against running frontend (`http://localhost:5173`) and backend (`http://localhost:5001`), capturing 25 screenshots and verifying admin authoring, publishing, learner catalogue, lesson block rendering, scenario chart playback, and completion tracking.
+- **Known gaps / next dependency:**
+  - Media assets rely on external HTTPS URLs (relational columns store URLs/metadata, not media binaries, as per architecture).
+  - M3 (Assessment & Progress) is the next dependent module to build quizzes, questions, and attempts against published lessons.
+- **Closing agent / date:** Antigravity, 2026-11-29.
 
 ### M3 — Assessment & Progress
 

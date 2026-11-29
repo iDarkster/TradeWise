@@ -89,6 +89,40 @@ export async function removeTrackedUsers(): Promise<void> {
   );
 
   try {
+    // Clean up learning entities that reference the users before deleting users
+    const userModules = await prisma.module.findMany({
+      where: { OR: [{ createdById: { in: ids } }, { updatedById: { in: ids } }] },
+      select: { id: true },
+    });
+    const moduleIds = userModules.map((m) => m.id);
+
+    if (moduleIds.length > 0) {
+      const lessons = await prisma.lesson.findMany({
+        where: { moduleId: { in: moduleIds } },
+        select: { id: true },
+      });
+      const lessonIds = lessons.map((l) => l.id);
+
+      if (lessonIds.length > 0) {
+        await prisma.lessonProgress.deleteMany({
+          where: { lessonId: { in: lessonIds } },
+        });
+        await prisma.lessonContentBlock.deleteMany({
+          where: { lessonId: { in: lessonIds } },
+        });
+        await prisma.lessonScenario.deleteMany({
+          where: { lessonId: { in: lessonIds } },
+        });
+        await prisma.lesson.deleteMany({
+          where: { id: { in: lessonIds } },
+        });
+      }
+
+      await prisma.module.deleteMany({
+        where: { id: { in: moduleIds } },
+      });
+    }
+
     await prisma.securityAuditLog.deleteMany({ where: { userId: { in: ids } } });
     await prisma.user.deleteMany({ where: { id: { in: ids } } });
   } finally {

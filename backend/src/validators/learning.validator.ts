@@ -740,6 +740,34 @@ export const publishModuleShape = {
 };
 
 /**
+ * Shape for listing Modules with filtering, search, and pagination.
+ */
+export const moduleListQueryShape = {
+  page: optional(intValue({ min: 1 })),
+  limit: optional(intValue({ min: 1, max: 100 })),
+  status: optional(enumValue(CONTENT_STATUSES)),
+  search: optional(stringValue({ max: 200, trim: true })),
+  sortBy: optional(
+    enumValue(["orderIndex", "title", "createdAt", "publishedAt"] as const),
+  ),
+  order: optional(enumValue(["asc", "desc"] as const)),
+};
+
+/**
+ * Shape for listing Lessons within a Module with filtering, search, and pagination.
+ */
+export const lessonListQueryShape = {
+  page: optional(intValue({ min: 1 })),
+  limit: optional(intValue({ min: 1, max: 100 })),
+  status: optional(enumValue(CONTENT_STATUSES)),
+  search: optional(stringValue({ max: 200, trim: true })),
+  sortBy: optional(
+    enumValue(["orderIndex", "title", "createdAt", "publishedAt"] as const),
+  ),
+  order: optional(enumValue(["asc", "desc"] as const)),
+};
+
+/**
  * Shape for creating a new Lesson within a Module.
  */
 export const createLessonShape = {
@@ -788,6 +816,36 @@ export const linkScenarioParamsShape = {
  */
 export const moduleIdParamsShape = {
   moduleId: uuidValue(),
+};
+
+/**
+ * Shape for learner module catalogue query.
+ */
+export const learnerCatalogueQueryShape = {
+  page: optional(intValue({ min: 1 })),
+  limit: optional(intValue({ min: 1, max: 100 })),
+  search: optional(stringValue({ max: 200, trim: true })),
+  sortBy: optional(
+    enumValue(["orderIndex", "title", "createdAt", "publishedAt"] as const),
+  ),
+  order: optional(enumValue(["asc", "desc"] as const)),
+};
+
+/**
+ * Shape for lesson progress overview query.
+ */
+export const progressOverviewQueryShape = {
+  page: optional(intValue({ min: 1 })),
+  limit: optional(intValue({ min: 1, max: 100 })),
+  moduleId: optional(uuidValue()),
+};
+
+/**
+ * Parameters shape for lesson scenario data delivery.
+ */
+export const lessonScenarioParamsShape = {
+  lessonId: uuidValue(),
+  scenarioId: uuidValue(),
 };
 
 /**

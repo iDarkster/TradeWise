@@ -31,6 +31,17 @@ export function GlobalHeader() {
         </Link>
 
         <nav className={styles.nav}>
+          {!isAdmin && (
+            <NavLink
+              to="/learning"
+              className={({ isActive }) =>
+                [styles.navLink, isActive ? styles.active : ""].filter(Boolean).join(" ")
+              }
+            >
+              Curriculum
+            </NavLink>
+          )}
+
           {isAuthenticated && (
             <>
               {!isAdmin && (

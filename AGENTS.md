@@ -166,13 +166,17 @@ Module numbering is the project roadmap. Module completion means its own accepta
 
 **Scope:** modules, lessons, educational examples/media references, learner content APIs, admin content CRUD and publishing/archive workflows.
 
-**TODO:**
-- Implement admin create/update/publish/archive flows for modules and lessons.
-- Implement learner listing/detail APIs exposing published content only.
-- Enforce module–lesson ownership and ordering.
-- Support external media references; do not store media binaries in ordinary relational columns.
-- Preserve historical learning content where progress/attempt references exist.
-- Add validation, authorization, API and content-lifecycle tests.
+**Implemented in the current project state:**
+- ER specification v1.2 with `Module`, `Lesson`, `LessonContentBlock` schemas, status enum (`DRAFT`, `PUBLISHED`, `ARCHIVED`), and `ON DELETE RESTRICT` on scenario references.
+- Reusable schema validator layer (`learning.validator.ts`) for module, lesson, block, scenario, and metadata validation.
+- Admin module and lesson management with spaced order indexing, metadata editing, and circular publishing enforcement.
+- Admin content block editor supporting 6 block types (`MARKDOWN`, `CALLOUT`, `CODE`, `IMAGE`, `VIDEO`, `SCENARIO`) with live preview, reordering, and update/delete capabilities.
+- Learner curriculum catalogue, module detail, syllabus, and lesson content delivery (accessible to authenticated learners).
+- Lesson completion tracking and curriculum progress overview aggregations.
+- Interactive candlestick chart component (`ScenarioChart.tsx`) driven by Lightweight Charts with candle stepping, playback controls, volume histogram, and step annotations.
+- End-to-end browser smoke test verified across all 15 operational areas.
+
+**M2 exit:** module/lesson lifecycle, structured content block authoring, atomic publishing, learner curriculum, scenario visualization, progress tracking, and complete test suites verified.
 
 ### M3 — Assessment & Progress
 
