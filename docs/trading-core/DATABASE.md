@@ -201,7 +201,10 @@ That is why `npm run db:reset:all` exists and does the steps in this order:
 
 1. `DROP SCHEMA IF EXISTS trading CASCADE` — the trading side is disposable in
    development, so remove it deliberately instead of leaving orphans;
-2. `prisma migrate reset --force` (rebuilds `public`, then runs the seed);
+2. `prisma migrate reset --force` (rebuilds `public`; note that Prisma 7 takes
+   its seed hook from `prisma7.config.ts`, which does not define one, so a
+   reset leaves `public` empty — run `npm run seed:dev` yourself if you want
+   the five development accounts);
 3. `db:trading:migrate`, then `db:check`.
 
 The script refuses to run when `NODE_ENV=production`, and also refuses unless

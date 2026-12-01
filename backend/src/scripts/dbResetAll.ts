@@ -62,7 +62,7 @@ async function main(): Promise<void> {
   console.log("1/3 drop schema trading");
   await dropTradingSchema(url);
 
-  console.log("2/3 prisma migrate reset (drops and rebuilds public, then runs the seed)");
+  console.log("2/3 prisma migrate reset (drops and rebuilds public; no seed is wired in prisma7.config.ts)");
   await run("npx", ["prisma", "migrate", "reset", "--force", "--config", "prisma7.config.ts"]);
 
   console.log("3/3 trading migrations + structural check");
