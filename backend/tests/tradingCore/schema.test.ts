@@ -55,7 +55,8 @@ describe("trading schema structure", () => {
     const result = await db().query<{ count: string }>(
       "SELECT count(*)::text AS count FROM trading.trading_migrations",
     );
-    expect(Number(result.rows[0]?.count)).toBe(13);
+    // 13 M1 migrations + 1764600000014_user-directory (phase M2).
+    expect(Number(result.rows[0]?.count)).toBe(14);
   });
 
   it("creates the expected enums", async () => {

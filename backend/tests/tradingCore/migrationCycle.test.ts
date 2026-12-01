@@ -9,8 +9,11 @@ import {
 
 /**
  * Proves the trading migrations are reversible on a throwaway database.
- * `public."User"` is stubbed because only its primary key matters for the
- * foreign keys; Prisma's own schema is not needed to exercise this history.
+ *
+ * The host identity tables are stubbed: `public."User"` backs the module's
+ * foreign keys and `trading.user_directory` (migration 14) is a read-only view
+ * over `public."User"` + `public."Profile"`. Prisma's own schema is not needed
+ * to exercise this history.
  */
 const SCRATCH_NAME = "tradewise_trading_cycle_test";
 const SCRATCH_URL = scratchDatabaseUrl(SCRATCH_NAME);
@@ -56,7 +59,22 @@ describe("trading migration up/down/up cycle", () => {
     const client = new Client({ connectionString: SCRATCH_URL });
     await client.connect();
     try {
-      await client.query(`CREATE TABLE public."User" (id uuid PRIMARY KEY)`);
+      await client.query(`
+        CREATE TABLE public."User" (
+          id uuid PRIMARY KEY,
+          email text NOT NULL,
+          role text NOT NULL DEFAULT 'USER',
+          "isActive" boolean NOT NULL DEFAULT true,
+          "deletedAt" timestamptz,
+          "createdAt" timestamptz NOT NULL DEFAULT now()
+        )
+      `);
+      await client.query(`
+        CREATE TABLE public."Profile" (
+          "userId" uuid PRIMARY KEY REFERENCES public."User"(id) ON DELETE CASCADE,
+          "fullName" text
+        )
+      `);
     } finally {
       await client.end();
     }
