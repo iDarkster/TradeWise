@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { Users, FileText, BookOpen } from "lucide-react";
+import { Users, FileText, BookOpen, CheckSquare } from "lucide-react";
 import styles from "./AdminLayout.module.css";
 
 export function AdminLayout() {
@@ -26,6 +26,16 @@ export function AdminLayout() {
         >
           <BookOpen size={18} />
           <span>Learning Content</span>
+        </NavLink>
+
+        <NavLink
+          to="/admin/quizzes"
+          className={({ isActive }) =>
+            [styles.navLink, isActive ? styles.active : ""].filter(Boolean).join(" ")
+          }
+        >
+          <CheckSquare size={18} />
+          <span>Assessments</span>
         </NavLink>
 
         <NavLink

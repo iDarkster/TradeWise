@@ -346,6 +346,12 @@ export function AdminLessonDetailPage() {
           </div>
 
           <div className={styles.buttonGroup}>
+            <Link to={`/admin/quizzes?lessonId=${lesson.id}`}>
+              <Button variant="outline" size="sm">
+                Manage Quizzes
+              </Button>
+            </Link>
+
             {lesson.status !== "PUBLISHED" && (
               <Button
                 variant="primary"

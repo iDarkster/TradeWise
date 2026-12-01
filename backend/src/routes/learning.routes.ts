@@ -1,7 +1,9 @@
 import { Router } from "express";
 import * as learnerContentController from "../controllers/learnerContent.controller.js";
+import * as learnerQuizController from "../controllers/learnerQuiz.controller.js";
 import { optionalAuth, requireAuth, requireCsrf } from "../middleware/auth.js";
 import {
+  validateBody,
   validateParams,
   validateQuery,
 } from "../middleware/validate.js";
@@ -10,6 +12,13 @@ import {
   learnerCatalogueQueryShape,
   lessonScenarioParamsShape,
 } from "../validators/learning.validator.js";
+import {
+  attemptIdParamsShape,
+  attemptQuestionParamsShape,
+  lessonIdParamsShape,
+  quizIdParamsShape,
+  saveAnswersShape,
+} from "../validators/assessment.validator.js";
 import { stringValue } from "../utils/validation.js";
 
 const router = Router();
@@ -94,6 +103,90 @@ router.get(
   requireAuth,
   validateParams(lessonScenarioParamsShape),
   learnerContentController.getLessonScenarioData,
+);
+
+/* -------------------------------------------------------------------------- */
+/* Learner Assessment & XP (M3 - Authenticated)                               */
+/* -------------------------------------------------------------------------- */
+
+// GET /api/learning/xp — Learner XP summary and award history
+router.get("/xp", requireAuth, learnerQuizController.getXpSummary);
+
+// GET /api/learning/lessons/:lessonId/quiz — Discover current published quiz for a lesson
+router.get(
+  "/lessons/:lessonId/quiz",
+  requireAuth,
+  validateParams(lessonIdParamsShape),
+  learnerQuizController.getLessonQuiz,
+);
+
+// POST /api/learning/quizzes/:quizId/attempts — Start or resume an attempt
+router.post(
+  "/quizzes/:quizId/attempts",
+  requireAuth,
+  requireCsrf,
+  validateParams(quizIdParamsShape),
+  learnerQuizController.startOrResumeAttempt,
+);
+
+// GET /api/learning/quizzes/:quizId/attempts — Attempt history for a quiz
+router.get(
+  "/quizzes/:quizId/attempts",
+  requireAuth,
+  validateParams(quizIdParamsShape),
+  learnerQuizController.getQuizHistory,
+);
+
+// GET /api/learning/attempts/:attemptId — Retrieve active or finalized attempt state
+router.get(
+  "/attempts/:attemptId",
+  requireAuth,
+  validateParams(attemptIdParamsShape),
+  learnerQuizController.getAttempt,
+);
+
+// PUT /api/learning/attempts/:attemptId/answers — Autosave one or more answers
+router.put(
+  "/attempts/:attemptId/answers",
+  requireAuth,
+  requireCsrf,
+  validateParams(attemptIdParamsShape),
+  validateBody(saveAnswersShape),
+  learnerQuizController.saveAnswers,
+);
+
+// POST /api/learning/attempts/:attemptId/submit — Submit and score attempt
+router.post(
+  "/attempts/:attemptId/submit",
+  requireAuth,
+  requireCsrf,
+  validateParams(attemptIdParamsShape),
+  learnerQuizController.submitAttempt,
+);
+
+// POST /api/learning/attempts/:attemptId/abandon — Explicitly abandon attempt
+router.post(
+  "/attempts/:attemptId/abandon",
+  requireAuth,
+  requireCsrf,
+  validateParams(attemptIdParamsShape),
+  learnerQuizController.abandonAttempt,
+);
+
+// GET /api/learning/attempts/:attemptId/results — Post-submission results and review
+router.get(
+  "/attempts/:attemptId/results",
+  requireAuth,
+  validateParams(attemptIdParamsShape),
+  learnerQuizController.getAttemptResults,
+);
+
+// GET /api/learning/attempts/:attemptId/questions/:questionId/scenario — Scenario data for quiz question
+router.get(
+  "/attempts/:attemptId/questions/:questionId/scenario",
+  requireAuth,
+  validateParams(attemptQuestionParamsShape),
+  learnerQuizController.getAttemptQuestionScenario,
 );
 
 export { router as learningRouter };

@@ -11,6 +11,7 @@ import { Badge } from "../../../components/ui/Badge.js";
 import { Button } from "../../../components/ui/Button.js";
 import { learningApi } from "../api/learningApi.js";
 import { ContentBlockRenderer } from "../components/ContentBlockRenderer.js";
+import { LessonQuizCard } from "../../quizzes/components/LessonQuizCard.js";
 import styles from "./LessonPage.module.css";
 
 export function LessonPage() {
@@ -202,6 +203,8 @@ export function LessonPage() {
           )}
         </div>
       </footer>
+
+      <LessonQuizCard lessonId={lesson.id} />
     </article>
   );
 }

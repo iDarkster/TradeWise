@@ -19,9 +19,14 @@ import { AdminAuditLogsPage } from "../../features/admin/pages/AdminAuditLogsPag
 import { AdminModulesPage } from "../../features/admin/pages/AdminModulesPage.js";
 import { AdminModuleDetailPage } from "../../features/admin/pages/AdminModuleDetailPage.js";
 import { AdminLessonDetailPage } from "../../features/admin/pages/AdminLessonDetailPage.js";
+import { AdminQuizzesPage } from "../../features/admin/pages/AdminQuizzesPage.js";
+import { AdminQuizDetailPage } from "../../features/admin/pages/AdminQuizDetailPage.js";
 import { LearningCataloguePage } from "../../features/learning/pages/LearningCataloguePage.js";
 import { ModuleDetailPage } from "../../features/learning/pages/ModuleDetailPage.js";
 import { LessonPage } from "../../features/learning/pages/LessonPage.js";
+import { QuizAttemptPage } from "../../features/quizzes/pages/QuizAttemptPage.js";
+import { QuizResultsPage } from "../../features/quizzes/pages/QuizResultsPage.js";
+import { QuizHistoryPage } from "../../features/quizzes/pages/QuizHistoryPage.js";
 import { NotFoundView } from "../../components/feedback/NotFoundView.js";
 
 export const router = createBrowserRouter([
@@ -68,6 +73,18 @@ export const router = createBrowserRouter([
           {
             path: "learning/lessons/:id",
             element: <LessonPage />,
+          },
+          {
+            path: "learning/quizzes/:quizId/attempt/:attemptId",
+            element: <QuizAttemptPage />,
+          },
+          {
+            path: "learning/attempts/:attemptId/results",
+            element: <QuizResultsPage />,
+          },
+          {
+            path: "learning/quizzes/:quizId/history",
+            element: <QuizHistoryPage />,
           },
           {
             path: "settings",
@@ -124,6 +141,14 @@ export const router = createBrowserRouter([
               {
                 path: "learning/lessons/:id",
                 element: <AdminLessonDetailPage />,
+              },
+              {
+                path: "quizzes",
+                element: <AdminQuizzesPage />,
+              },
+              {
+                path: "quizzes/:id",
+                element: <AdminQuizDetailPage />,
               },
               {
                 path: "audit-logs",

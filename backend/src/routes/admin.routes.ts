@@ -12,6 +12,7 @@ import {
 } from "../utils/validation.js";
 import { adminModuleRouter } from "./adminModule.routes.js";
 import { adminLessonRouter } from "./adminLesson.routes.js";
+import { adminQuizRouter } from "./adminQuiz.routes.js";
 
 /**
  * Administrator endpoints.
@@ -78,5 +79,6 @@ router.get(
 
 router.use("/modules", adminModuleRouter);
 router.use("/lessons", adminLessonRouter);
+router.use("/quizzes", adminQuizRouter);
 
 export { router as adminRouter };

@@ -14,6 +14,7 @@ datasource db {
 enum QuizStatus {
   DRAFT
   PUBLISHED
+  ARCHIVED
 }
 
 enum UserRole {
@@ -133,6 +134,7 @@ model User {
   portfolios Portfolio[]
 
   userAchievements  UserAchievement[]
+  quizXpAwards      QuizXpAward[]
   adminActivityLogs AdminActivityLog[]
 
   @@index([createdAt])
@@ -250,6 +252,7 @@ model Lesson {
   updatedBy User   @relation("LessonUpdated", fields: [updatedById], references: [id])
 
   quizzes       Quiz[]
+  quizXpAwards  QuizXpAward[]
   progress      LessonProgress[]
   scenarios     LessonScenario[]
   contentBlocks LessonContentBlock[]
@@ -279,23 +282,38 @@ model LessonContentBlock {
 }
 
 model Quiz {
-  id          String @id @default(uuid()) @db.Uuid
-  lessonId    String @db.Uuid
-  createdById String @db.Uuid
-  updatedById String @db.Uuid
+  id               String     @id @default(uuid()) @db.Uuid
+  lessonId         String     @db.Uuid
+  createdById      String     @db.Uuid
+  updatedById      String     @db.Uuid
+  replacedByQuizId String?    @db.Uuid
 
-  passingScore Int
-  status       QuizStatus @default(DRAFT)
-  lesson       Lesson     @relation(fields: [lessonId], references: [id])
-  createdBy    User       @relation("QuizCreated", fields: [createdById], references: [id])
-  updatedBy    User       @relation("QuizUpdated", fields: [updatedById], references: [id])
+  title            String     @db.VarChar(255)
+  description      String?    @db.Text
+  passingScore     Int
+  timeLimitSeconds Int
+  xpReward         Int        @default(0)
+  status           QuizStatus @default(DRAFT)
+  isCurrent        Boolean    @default(false)
+
+  publishedAt DateTime? @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
+
+  lesson         Lesson  @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  createdBy      User    @relation("QuizCreated", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy      User    @relation("QuizUpdated", fields: [updatedById], references: [id], onDelete: Restrict)
+  replacedByQuiz Quiz?   @relation("QuizReplacement", fields: [replacedByQuizId], references: [id], onDelete: SetNull)
+  replacesQuizzes Quiz[] @relation("QuizReplacement")
 
   questions Question[]
   attempts  QuizAttempt[]
+  xpAwards  QuizXpAward[]
 
   @@index([createdById])
   @@index([updatedById])
   @@index([lessonId, status])
+  @@index([replacedByQuizId])
 }
 
 model Question {
@@ -303,17 +321,23 @@ model Question {
   quizId     String  @db.Uuid
   scenarioId String? @db.Uuid
 
-  questionText String
-  type         QuestionType
+  questionText String       @db.Text
+  type         QuestionType @default(SINGLE_CHOICE)
+  orderIndex   Int          @default(0)
   points       Int
+  explanation  String?      @db.Text
 
-  quiz     Quiz            @relation(fields: [quizId], references: [id])
-  scenario MarketScenario? @relation(fields: [scenarioId], references: [id])
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  quiz     Quiz            @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  scenario MarketScenario? @relation(fields: [scenarioId], references: [id], onDelete: Restrict)
 
   options Option[]
   answers UserAnswer[]
 
   @@unique([id, quizId])
+  @@unique([quizId, orderIndex])
   @@index([quizId])
   @@index([scenarioId])
 }
@@ -322,13 +346,18 @@ model Option {
   id         String @id @default(uuid()) @db.Uuid
   questionId String @db.Uuid
 
-  optionText String
+  optionText String  @db.Text
+  orderIndex Int     @default(0)
   isCorrect  Boolean
 
-  question Question     @relation(fields: [questionId], references: [id])
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  question Question     @relation(fields: [questionId], references: [id], onDelete: Restrict)
   answers  UserAnswer[]
 
   @@unique([id, questionId])
+  @@unique([questionId, orderIndex])
   @@index([questionId])
 }
 
@@ -356,19 +385,25 @@ model QuizAttempt {
   userId String @db.Uuid
   quizId String @db.Uuid
 
-  status QuizAttemptStatus @default(IN_PROGRESS)
-  score  Int?
-  passed Boolean?
+  status        QuizAttemptStatus @default(IN_PROGRESS)
+  totalPoints   Int?
+  earnedPoints  Int?
+  score         Int?
+  passed        Boolean?
+  autoSubmitted Boolean           @default(false)
 
   startedAt   DateTime  @default(now()) @db.Timestamptz(6)
   expiresAt   DateTime  @db.Timestamptz(6)
   submittedAt DateTime? @db.Timestamptz(6)
+  abandonedAt DateTime? @db.Timestamptz(6)
   createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id])
-  quiz Quiz @relation(fields: [quizId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Restrict)
 
   answers UserAnswer[]
+  xpAward QuizXpAward?
 
   @@unique([id, quizId])
   @@index([userId, quizId, createdAt(sort: Desc)])
@@ -376,19 +411,39 @@ model QuizAttempt {
 }
 
 model UserAnswer {
-  id               String @id @default(uuid()) @db.Uuid
-  attemptId        String @db.Uuid
-  quizId           String @db.Uuid
-  questionId       String @db.Uuid
-  selectedOptionId String @db.Uuid
+  id               String   @id @default(uuid()) @db.Uuid
+  attemptId        String   @db.Uuid
+  quizId           String   @db.Uuid
+  questionId       String   @db.Uuid
+  selectedOptionId String   @db.Uuid
+  answeredAt       DateTime @default(now()) @updatedAt @db.Timestamptz(6)
 
   attempt        QuizAttempt @relation(fields: [attemptId, quizId], references: [id, quizId], onDelete: Cascade)
-  question       Question    @relation(fields: [questionId, quizId], references: [id, quizId])
-  selectedOption Option      @relation(fields: [selectedOptionId, questionId], references: [id, questionId])
+  question       Question    @relation(fields: [questionId, quizId], references: [id, quizId], onDelete: Restrict)
+  selectedOption Option      @relation(fields: [selectedOptionId, questionId], references: [id, questionId], onDelete: Restrict)
 
   @@unique([attemptId, questionId])
   @@index([questionId])
   @@index([selectedOptionId])
+}
+
+model QuizXpAward {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  lessonId  String   @db.Uuid
+  quizId    String   @db.Uuid
+  attemptId String   @unique @db.Uuid
+  xpAmount  Int
+  awardedAt DateTime @default(now()) @db.Timestamptz(6)
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  lesson  Lesson      @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  quiz    Quiz        @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  attempt QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, lessonId])
+  @@index([quizId])
+  @@index([lessonId])
 }
 
 // ==========================================

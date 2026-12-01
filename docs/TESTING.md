@@ -177,10 +177,22 @@ The implementing agent for each module must replace the placeholder with a conci
 
 ### M3 — Assessment & Progress
 
-- **Implemented:** Pending.
-- **Verification actually run:** Pending.
-- **Known gaps / next dependency:** Pending.
-- **Closing agent / date:** Pending.
+- **Implemented:**
+  - Database & Migration (`20261201000000_m3_assessment_system`): Extended `QuizStatus` (`DRAFT`, `PUBLISHED`, `ARCHIVED`), `Quiz`, `Question`, `Option`, `QuizAttempt`, `UserAnswer`, and added `QuizXpAward` with PostgreSQL partial unique indexes (`Quiz_one_current_per_lesson_idx`, `QuizAttempt_one_in_progress_per_user_quiz_idx`, `Option_one_correct_per_question_idx`) and check constraints.
+  - Backend Validation & Scoring: Hand-written validators (`assessment.validator.ts`) enforcing 4 options and 1 correct option per question; pure deterministic scoring engine (`attemptScoring.service.ts`) using unrounded percentage pass threshold, zero negative marking, and one-time XP eligibility.
+  - Backend Admin APIs (`/api/admin/quizzes`): Quiz CRUD, question/option authoring & reordering, transactional publish validation, published immutability, replacement cloning, archival, draft deletion, and learner-safe preview.
+  - Backend Learner APIs (`/api/learning`): Quiz discovery, start/resume attempt, autosave answers, transactional idempotent submission with `FOR UPDATE` locking, expiry auto-submission, explicit abandonment, post-submission review, attempt history, `QuizXpAward` ledger & `/api/learning/xp` summary, and attempt-scoped `MarketScenario` delivery.
+  - Frontend Admin & Learner UI: `AdminQuizzesPage`, `AdminQuizDetailPage`, `QuestionEditorModal`, `LessonQuizCard`, `QuizStartModal`, `QuizAttemptPage` (server-synced countdown timer & autosave), `QuizResultsPage`, `QuizHistoryPage`, `QuizScenarioViewer`, and `ProgressCard` XP badge integration.
+- **Verification actually run:**
+  - Backend test suite (`npm --prefix backend test` against `tradewise_test`): **377 passed / 377 total** across 20 test files (including M0/M1/M2 regression + M3 scoring/validation, admin quiz, and learner quiz/security/concurrency suites).
+  - Backend typecheck, lint, and build: passed (0 errors).
+  - Frontend test suite (`npm --prefix frontend test`): **85 passed / 85 total** across 7 test suites.
+  - Frontend typecheck, lint, and Vite production build: passed (0 errors).
+  - Browser smoke test: executed 30-step end-to-end Playwright verification against running servers (`http://localhost:5173`, `http://localhost:5001`), verifying admin quiz/question/publish/replacement, learner attempt/autosave/refresh/submit/XP/retake/expiry/abandon/history, M2 progress integration, and 375px mobile layout.
+- **Known gaps / next dependency:**
+  - Reusable cross-quiz Question Bank, randomization, and `Achievement` badge triggers are deferred to M3.1+.
+  - M4 (Market Data) and M7 (Dashboard & Analytics) can now consume M3 assessment/XP summaries.
+- **Closing agent / date:** Antigravity, 2026-12-01.
 
 ### M4 — Market Data
 

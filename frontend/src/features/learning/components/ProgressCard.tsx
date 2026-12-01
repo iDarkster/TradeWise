@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Award, Play } from "lucide-react";
+import { Badge } from "../../../components/ui/Badge.js";
 import { Button } from "../../../components/ui/Button.js";
 import { useAuthStore } from "../../../stores/authStore.js";
 import { learningApi } from "../api/learningApi.js";
+import { learnerQuizApi } from "../../quizzes/api/learnerQuizApi.js";
 import styles from "./ProgressCard.module.css";
 
 export function ProgressCard() {
@@ -21,6 +23,12 @@ export function ProgressCard() {
     enabled: isAuthenticated,
   });
 
+  const { data: xpSummary } = useQuery({
+    queryKey: ["learning", "xp"],
+    queryFn: () => learnerQuizApi.getXpSummary(),
+    enabled: isAuthenticated,
+  });
+
   if (!isAuthenticated || !overview || overview.totalPublishedLessons === 0) {
     return null;
   }
@@ -33,6 +41,9 @@ export function ProgressCard() {
         <div className={styles.titleRow}>
           <Award size={18} style={{ color: "var(--p-green-500)" }} />
           <h3 className={styles.title}>Your Learning Journey</h3>
+          {xpSummary && xpSummary.totalXp > 0 && (
+            <Badge variant="info">{xpSummary.totalXp} XP</Badge>
+          )}
         </div>
         <div className={styles.statsText}>
           {overview.totalCompletedLessons} of {overview.totalPublishedLessons} lessons completed ({percentage}%)
