@@ -21,7 +21,10 @@
     "db:migrate:all": "prisma migrate deploy --config prisma7.config.ts && npm run db:trading:migrate",
     "db:reset:all": "tsx src/scripts/dbResetAll.ts",
     "db:check": "tsx src/scripts/dbCheck.ts",
-    "ratelimit:clear:dev": "tsx src/scripts/clearRateLimits.ts"
+    "ratelimit:clear:dev": "tsx src/scripts/clearRateLimits.ts",
+    "market:seed": "tsx src/scripts/marketSeed.ts",
+    "market:sync": "tsx src/scripts/marketSync.ts",
+    "market:smoke": "tsx src/scripts/marketSmoke.ts"
   },
   "prisma": {
     "seed": "tsx src/scripts/seedDevAccounts.ts"
@@ -40,6 +43,7 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
+    "node-cron": "^4.6.0",
     "pg": "^8.23.1",
     "yahoo-finance2": "^4.0.6",
     "zod": "^3.25.76"
