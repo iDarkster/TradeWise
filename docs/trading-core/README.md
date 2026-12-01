@@ -1,10 +1,14 @@
-# trading-core (phase P0 + P1: database layer)
+# trading-core (phase M2: server module)
 
-This directory documents the database layer only. No routes, services, jobs or
-client code from the trading modules have been mounted yet.
+The trading-core server module is now mounted on the host backend. The
+`trading` schema (database layer) is documented in [`DATABASE.md`](./DATABASE.md);
+the server surface, auth bridge, pool, env vars and tests are documented in
+[`SERVER.md`](./SERVER.md).
 
 * [`DATABASE.md`](./DATABASE.md) — the `trading` schema: purpose, tables,
   foreign keys, scripts, hazards, contributor rules and the outbox contract.
+* [`SERVER.md`](./SERVER.md) — mounted routes, host auth bridge, env vars,
+  frozen financial logic, tests and follow-ups.
 
 Quick reference (from `backend/`):
 

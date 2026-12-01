@@ -53,7 +53,9 @@ The trading modules keep their tables in a dedicated PostgreSQL schema named
 control. Prisma migrations still own `public`; both histories are applied with
 `npm run db:migrate:all` (from `backend/`). Structure, rollback and reset rules,
 the outbox contract and the `prisma migrate reset` hazard are documented in
-[`docs/trading-core/DATABASE.md`](./docs/trading-core/DATABASE.md).
+[`docs/trading-core/DATABASE.md`](./docs/trading-core/DATABASE.md). The mounted
+server routes, host auth bridge, environment variables and tests are documented
+in [`docs/trading-core/SERVER.md`](./docs/trading-core/SERVER.md).
 
 From `backend/`:
 
