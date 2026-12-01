@@ -26,6 +26,10 @@ import { TRADING_SEARCH_PATH } from "../modules/trading-core/db/searchPath.js";
 const BACKEND_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const MIGRATIONS_DIR = resolve(BACKEND_ROOT, "db/trading-core/migrations");
 const SCHEMA = "trading";
+// `public` is in the session search_path so that extension objects created by
+// Prisma/other modules (pgcrypto, citext, pg_trgm and their operator classes)
+// stay resolvable while the trading DDL runs. `trading` is first, so unqualified
+// CREATE statements still land in the trading schema.
 const MIGRATIONS_SCHEMA = "trading";
 const MIGRATIONS_TABLE = "trading_migrations";
 const URL_VARIABLE = "TRADING_MIGRATION_DATABASE_URL";
@@ -39,6 +43,7 @@ function baseArgs(): string[] {
     MIGRATIONS_DIR,
     "-s",
     SCHEMA,
+    "public",
     "--create-schema",
     "--migrations-schema",
     MIGRATIONS_SCHEMA,

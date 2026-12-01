@@ -1,6 +1,6 @@
 -- Up Migration
 -- Trigram search for instrument symbol/name lookups.
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
 
 CREATE TYPE instrument_type AS ENUM ('equity', 'index', 'etf');
 CREATE TYPE exchange_code AS ENUM ('NSE', 'BSE');

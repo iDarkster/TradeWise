@@ -1,9 +1,9 @@
 -- Up Migration
 -- pgcrypto: gen_random_uuid() for UUID primary keys on every future table.
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 
 -- citext: case-insensitive text (emails, tickers) without lower() casts.
-CREATE EXTENSION IF NOT EXISTS citext;
+CREATE EXTENSION IF NOT EXISTS citext WITH SCHEMA public;
 
 -- set_updated_at() is defined by the NEW project's users migration, which is out
 -- of scope here (OLD owns identity). Every table below attaches it as a trigger,
