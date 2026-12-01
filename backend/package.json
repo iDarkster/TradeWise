@@ -15,6 +15,12 @@
     "rate-limits:cleanup": "tsx src/scripts/cleanupRateLimits.ts",
     "seed:dev": "tsx src/scripts/seedDevAccounts.ts",
     "db:seed": "tsx src/scripts/seedDevAccounts.ts",
+    "db:trading:migrate": "tsx src/scripts/tradingMigrate.ts up",
+    "db:trading:down": "tsx src/scripts/tradingMigrate.ts down",
+    "db:trading:status": "tsx src/scripts/tradingMigrate.ts status",
+    "db:migrate:all": "prisma migrate deploy --config prisma7.config.ts && npm run db:trading:migrate",
+    "db:reset:all": "tsx src/scripts/dbResetAll.ts",
+    "db:check": "tsx src/scripts/dbCheck.ts",
     "ratelimit:clear:dev": "tsx src/scripts/clearRateLimits.ts"
   },
   "prisma": {
