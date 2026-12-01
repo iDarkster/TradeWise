@@ -46,6 +46,23 @@ npm run admin:bootstrap # interactive creation of the first administrator
 
 `admin:bootstrap` is interactive: the password is read without echo, it is never accepted as a command-line argument, and it refuses to run when an administrator already exists.
 
+## Database: the `trading` schema
+
+The trading modules keep their tables in a dedicated PostgreSQL schema named
+`trading`, created by `node-pg-migrate` and deliberately outside Prisma's
+control. Prisma migrations still own `public`; both histories are applied with
+`npm run db:migrate:all` (from `backend/`). Structure, rollback and reset rules,
+the outbox contract and the `prisma migrate reset` hazard are documented in
+[`docs/trading-core/DATABASE.md`](./docs/trading-core/DATABASE.md).
+
+From `backend/`:
+
+```bash
+npm run db:trading:status    # applied vs on-disk trading migrations
+npm run db:trading:migrate   # apply pending trading migrations
+npm run db:check             # structural gate (tables, triggers, user FKs)
+```
+
 ## Module 1 (Identity & Access)
 
 The Module 1 API reference is [`docs/API_IDENTITY.md`](./docs/API_IDENTITY.md). Database structure changes are recorded in [`docs/DATABASE_CHANGELOG.md`](./docs/DATABASE_CHANGELOG.md).

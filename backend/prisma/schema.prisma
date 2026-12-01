@@ -1,3 +1,16 @@
+// ==========================================================================
+// SCOPE: this schema owns the `public` PostgreSQL schema only.
+//
+// The trading modules (market data, watchlists, wallets, charges, orders,
+// trades, positions, holdings, outbox) live in a separate schema named
+// `trading`, created and evolved by node-pg-migrate from
+// `backend/db/trading-core/migrations` with its own history table.
+//
+// Prisma does not model, migrate or introspect them. Do NOT add models for
+// `trading` tables here: a model would make `prisma migrate` believe it owns the
+// table and produce conflicting migrations. See docs/trading-core/DATABASE.md.
+// ==========================================================================
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
