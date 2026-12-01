@@ -31,6 +31,9 @@ const EXPECTED_TABLES = [
   "scheduler_job_status",
 ] as const;
 
+/** Views the module reads through; `user_directory` is its only identity surface. */
+const EXPECTED_VIEWS = ["user_directory"] as const;
+
 const EXPECTED_ENUMS = [
   "instrument_type",
   "exchange_code",
@@ -133,6 +136,15 @@ async function main(): Promise<void> {
     );
     missing(tables.rows.map((r) => r.tablename), EXPECTED_TABLES, "table");
 
+    const views = await client.query<{ viewname: string }>(
+      "SELECT viewname FROM pg_views WHERE schemaname = 'trading'",
+    );
+    missing(
+      views.rows.map((r) => r.viewname),
+      EXPECTED_VIEWS,
+      "view",
+    );
+
     const enums = await client.query<{ typname: string }>(
       `SELECT t.typname FROM pg_type t
          JOIN pg_namespace n ON n.oid = t.typnamespace
@@ -219,9 +231,9 @@ async function main(): Promise<void> {
   for (const note of notes) console.log(`  · ${note}`);
 
   if (failures.length === 0) {
-    console.log(`PASS: ${EXPECTED_TABLES.length} tables, ${EXPECTED_ENUMS.length} enums, ` +
-      `${EXPECTED_TRIGGERS.length} triggers, ${EXPECTED_FUNCTIONS.length} functions, ` +
-      `${EXPECTED_EXTENSIONS.length} extensions`);
+    console.log(`PASS: ${EXPECTED_TABLES.length} tables, ${EXPECTED_VIEWS.length} view, ` +
+      `${EXPECTED_ENUMS.length} enums, ${EXPECTED_TRIGGERS.length} triggers, ` +
+      `${EXPECTED_FUNCTIONS.length} functions, ${EXPECTED_EXTENSIONS.length} extensions`);
     return;
   }
 
