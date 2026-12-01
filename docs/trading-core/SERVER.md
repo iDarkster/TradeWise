@@ -37,6 +37,19 @@ Out of scope and **not** mounted: auth, users, learning, quizzes, notifications,
 alerts, analytics, leaderboard, achievements, admin users/role/status/unlock/
 sessions/audit-log/stats/system.
 
+## 1b. Module flags
+
+`TRADING_CORE_MODULES` (comma list; default `market`). Only enabled modules'
+routes are mounted; disabled modules return the host's normal 404. See
+[`MARKET.md`](./MARKET.md).
+
+## 1c. Scheduler
+
+Started only when `ENABLE_SCHEDULER=true` (or `TRADING_SCHEDULER_ENABLED=true`)
+and the `market` module is enabled and `NODE_ENV !== 'test'`. Jobs:
+market-quotes (60s), market-history (weekdays 16:15 IST + bounded catch-up),
+market-profiles (weekly). Health in `trading.scheduler_job_status`.
+
 ## 2. Authentication bridge
 
 The module was written against its own `authenticate`/`requireRole`/`csrfGuard`
