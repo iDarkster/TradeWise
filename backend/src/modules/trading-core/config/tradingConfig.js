@@ -23,6 +23,7 @@ const DEFAULTS = {
   PROVIDER_TIMEOUT_MS: 8000,
   PROVIDER_MAX_CONCURRENCY: 3,
   TRADING_DB_POOL_MAX: 10,
+  ENABLE_SCHEDULER: false,
 };
 
 /** Integer variables and their accepted range. */
@@ -123,10 +124,17 @@ export function loadTradingConfig(source = process.env) {
     problems.push(`MARKET_TIMEZONE is not a valid IANA time zone (received "${timezoneRaw}").`);
   }
 
+  const schedulerRaw = present(source.ENABLE_SCHEDULER)
+    ? String(source.ENABLE_SCHEDULER).trim().toLowerCase()
+    : 'false';
+  const schedulerEnabled =
+    schedulerRaw === 'true' || schedulerRaw === '1' || schedulerRaw === 'yes';
+
   const config = {
     NODE_ENV: nodeEnv,
     MARKET_DATA_PROVIDER: providerRaw,
     MARKET_TIMEZONE: timezoneRaw,
+    ENABLE_SCHEDULER: schedulerEnabled,
   };
 
   for (const name of Object.keys(INTEGER_RANGES)) {

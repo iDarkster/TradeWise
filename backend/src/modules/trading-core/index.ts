@@ -5,6 +5,11 @@ import { authenticate, csrfGuard } from "./middleware/authenticate.js";
 import { tradingCoreErrorHandler } from "./middleware/errorHandler.js";
 import { mountTradingCoreRoutes } from "./routes/index.js";
 import { env } from "./config/tradingConfig.js";
+import { loadEnabledModules, parseEnabledModules } from "./config/modules.js";
+import {
+  startScheduler,
+  stopSchedulerAndWait,
+} from "./services/marketData/scheduler.service.js";
 
 /**
  * Trading-core module facade.
@@ -46,6 +51,8 @@ export interface TradingCoreOptions {
   requireCsrf: RequestHandler;
   /** Sanitised connection string (the host's `DATABASE_URL`). */
   databaseUrl: string;
+  /** Optional list of enabled modules (overrides env). */
+  enabledModules?: string[];
   /** Optional host logger; `console` is used when absent. */
   logger?: TradingCoreLogger;
 }
@@ -95,6 +102,11 @@ function hostRoles(roles: string[]): Array<"USER" | "ADMIN"> {
 }
 
 let initialised = false;
+let enabledModulesState: string[] = [];
+
+export function getEnabledModules(): string[] {
+  return enabledModulesState;
+}
 
 /**
  * Registers the host bindings and validates the module configuration.
@@ -112,6 +124,12 @@ export function initTradingCore(options: TradingCoreOptions): void {
   // fail during startup rather than on the first request.
   void env;
 
+  if (options.enabledModules) {
+    enabledModulesState = parseEnabledModules(options.enabledModules);
+  } else {
+    enabledModulesState = loadEnabledModules(process.env);
+  }
+
   setContext({
     authenticate: [options.requireAuth, attachTradingUser],
     csrf: options.requireCsrf,
@@ -123,6 +141,17 @@ export function initTradingCore(options: TradingCoreOptions): void {
   // Creates the pool objects without opening a connection.
   primePool();
   initialised = true;
+
+  // Start the market scheduler only when explicitly enabled, the market module
+  // is live and we are not in the test environment. Single-process assumption;
+  // advisory locks make multi-instance safe.
+  if (
+    enabledModulesState.includes('market') &&
+    env.ENABLE_SCHEDULER === true &&
+    env.isTest !== true
+  ) {
+    startScheduler();
+  }
 }
 
 /** True once `initTradingCore` has registered the host bindings. */
@@ -149,7 +178,7 @@ export function createTradingCoreRouter(options?: TradingCoreOptions): Router {
   const router = Router();
   const guard: RequestHandler[] = [authenticate, csrfGuard];
 
-  mountTradingCoreRoutes(router, guard);
+  mountTradingCoreRoutes(router, guard, getEnabledModules());
 
   // The module's own error boundary: AppError, ZodError and unknown failures
   // become the host's error envelope.
@@ -161,6 +190,7 @@ export function createTradingCoreRouter(options?: TradingCoreOptions): Router {
 /** Closes the module's database pool. Call from the host's shutdown hook. */
 export async function shutdownTradingCore(): Promise<void> {
   initialised = false;
+  await stopSchedulerAndWait(10000);
   await closePool();
 }
 
