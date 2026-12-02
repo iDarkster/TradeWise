@@ -65,6 +65,7 @@ const EXPECTED_ROUTES = [
   'GET /trades/',
   'GET /trades/:id',
   'GET /trades/export',
+  'GET /trading-core/modules',
   'GET /trading/config',
   'GET /wallet/',
   'GET /wallet/transactions',
@@ -188,6 +189,25 @@ describe('mounted route surface', () => {
     }
     expect(failures).toEqual([]);
   }, 120_000);
+
+  it('returns enabled modules and scheduler status for authenticated callers', async () => {
+    const { accessToken } = await registerUser(app);
+    const response = await request(app)
+      .get(`${API}/trading-core/modules`)
+      .set(authHeaders(accessToken));
+
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.modules).toEqual([
+      'market',
+      'wallet',
+      'charges',
+      'portfolio',
+      'trading',
+      'watchlist',
+    ]);
+    expect(response.body.data.schedulerEnabled).toBe(false);
+  });
 
   it('leaves unknown paths to the host 404 handler', async () => {
     const response = await request(app).get(`${API}/does-not-exist`);

@@ -1,5 +1,8 @@
 import { pool } from '../db/pool.js';
-import { OUTBOX_RETENTION_DAYS } from '../config/outbox.js';
+import {
+  OUTBOX_RETENTION_DAYS,
+  OUTBOX_UNPROCESSED_RETENTION_DAYS,
+} from '../config/outbox.js';
 
 /**
  * Transactional outbox SQL (Module 12 additions: retry/backoff/dead letter).
@@ -97,5 +100,22 @@ export async function deleteProcessedOlderThanDays(days = OUTBOX_RETENTION_DAYS,
         AND processed_at < now() - make_interval(days => $1)`,
     [days],
   );
-  return rowCount;
+  return rowCount ?? 0;
+}
+
+/**
+ * Retention for unprocessed events when no consumer is running yet (or when
+ * events have outlived the unprocessed cap).
+ */
+export async function deleteUnprocessedOlderThanDays(
+  days = OUTBOX_UNPROCESSED_RETENTION_DAYS,
+  client = pool,
+) {
+  const { rowCount } = await client.query(
+    `DELETE FROM outbox_events
+      WHERE processed_at IS NULL
+        AND created_at < now() - make_interval(days => $1)`,
+    [days],
+  );
+  return rowCount ?? 0;
 }

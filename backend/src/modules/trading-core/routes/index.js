@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { env } from '../config/tradingConfig.js';
+import { sendSuccess } from '../utils/apiResponse.js';
 import { buildAdminRouter } from './admin.routes.js';
 import { chargesRouter } from './charges.routes.js';
 import { marketRouter } from './market.routes.js';
@@ -24,7 +26,7 @@ const MODULE_ROUTERS = {
   portfolio: [['/portfolio', portfolioRouter]],
 };
 
-const ALL_MODULES = ['market', 'watchlist', 'wallet', 'charges', 'trading', 'portfolio'];
+const ALL_MODULES = ['market', 'wallet', 'charges', 'portfolio', 'trading', 'watchlist'];
 
 /**
  * Mounts only the enabled modules' routers.
@@ -32,10 +34,19 @@ const ALL_MODULES = ['market', 'watchlist', 'wallet', 'charges', 'trading', 'por
  * @param {import('express').Router} router
  * @param {import('express').RequestHandler[]} guard
  * @param {string[]} [enabledModules]
+ * @param {{ schedulerEnabled?: boolean }} [options]
  */
-export function mountTradingCoreRoutes(router, guard, enabledModules) {
-  const enabled = new Set(enabledModules ?? ALL_MODULES);
+export function mountTradingCoreRoutes(router, guard, enabledModules, options = {}) {
+  const enabledList = [...(enabledModules ?? ALL_MODULES)];
+  const enabled = new Set(enabledList);
   const mounted = new Set();
+  const schedulerEnabled =
+    options.schedulerEnabled ?? (env.ENABLE_SCHEDULER === true && env.isTest !== true);
+
+  // Always mounted behind authentication so clients can hide disabled module tabs.
+  router.get('/trading-core/modules', ...guard, (_req, res) =>
+    sendSuccess(res, { modules: enabledList, schedulerEnabled: Boolean(schedulerEnabled) }),
+  );
 
   for (const name of enabled) {
     const entries = MODULE_ROUTERS[name] ?? [];

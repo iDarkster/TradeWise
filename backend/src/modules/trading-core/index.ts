@@ -10,6 +10,10 @@ import {
   startScheduler,
   stopSchedulerAndWait,
 } from "./services/marketData/scheduler.service.js";
+import {
+  startTradingScheduler,
+  stopTradingSchedulerAndWait,
+} from "./services/trading/scheduler.service.js";
 
 /**
  * Trading-core module facade.
@@ -142,15 +146,22 @@ export function initTradingCore(options: TradingCoreOptions): void {
   primePool();
   initialised = true;
 
-  // Start the market scheduler only when explicitly enabled, the market module
-  // is live and we are not in the test environment. Single-process assumption;
-  // advisory locks make multi-instance safe.
+  // Start the market and trading schedulers only when explicitly enabled, the
+  // owning module is live, and we are not in the test environment.
+  // Single-process assumption; advisory locks make multi-instance safe.
   if (
     enabledModulesState.includes('market') &&
     env.ENABLE_SCHEDULER === true &&
     env.isTest !== true
   ) {
     startScheduler();
+  }
+  if (
+    enabledModulesState.includes('trading') &&
+    env.ENABLE_SCHEDULER === true &&
+    env.isTest !== true
+  ) {
+    startTradingScheduler();
   }
 }
 
@@ -177,8 +188,9 @@ export function createTradingCoreRouter(options?: TradingCoreOptions): Router {
 
   const router = Router();
   const guard: RequestHandler[] = [authenticate, csrfGuard];
+  const schedulerEnabled = env.ENABLE_SCHEDULER === true && env.isTest !== true;
 
-  mountTradingCoreRoutes(router, guard, getEnabledModules());
+  mountTradingCoreRoutes(router, guard, getEnabledModules(), { schedulerEnabled });
 
   // The module's own error boundary: AppError, ZodError and unknown failures
   // become the host's error envelope.
@@ -190,7 +202,7 @@ export function createTradingCoreRouter(options?: TradingCoreOptions): Router {
 /** Closes the module's database pool. Call from the host's shutdown hook. */
 export async function shutdownTradingCore(): Promise<void> {
   initialised = false;
-  await stopSchedulerAndWait(10000);
+  await Promise.all([stopSchedulerAndWait(10000), stopTradingSchedulerAndWait(10000)]);
   await closePool();
 }
 

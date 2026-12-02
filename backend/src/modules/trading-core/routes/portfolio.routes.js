@@ -7,6 +7,7 @@ import {
   portfolioSummaryHandler,
 } from '../controllers/portfolio.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
+import { ensureWallet } from '../middleware/ensureWallet.js';
 import { validate } from '../middleware/validate.js';
 import {
   holdingByInstrumentParamsSchema,
@@ -15,7 +16,7 @@ import {
 
 export const portfolioRouter = Router();
 
-portfolioRouter.use(authenticate);
+portfolioRouter.use(authenticate, ensureWallet);
 
 portfolioRouter.get('/holdings', validate({ query: holdingsQuerySchema }), listHoldingsHandler);
 portfolioRouter.get(

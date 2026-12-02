@@ -14,6 +14,21 @@ export const SCHEDULER_JOBS = Object.freeze([
     expectedIntervalSeconds: 604800,
     description: 'Refreshes company profiles weekly.',
   },
+  {
+    name: 'trading-matching',
+    expectedIntervalSeconds: 30,
+    description: 'Matches pending limit/market orders against current quotes.',
+  },
+  {
+    name: 'trading-expiry',
+    expectedIntervalSeconds: 300,
+    description: 'Expires stale pending orders and releases reserved funds/shares.',
+  },
+  {
+    name: 'outbox-retention',
+    expectedIntervalSeconds: 86400,
+    description: 'Prunes aged processed and unprocessed outbox events.',
+  },
 ]);
 
 export const SCHEDULER_JOB_BY_NAME = Object.freeze(

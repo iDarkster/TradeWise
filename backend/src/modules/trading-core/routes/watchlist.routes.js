@@ -10,6 +10,7 @@ import {
   renameWatchlistHandler,
 } from '../controllers/watchlist.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
+import { ensureWallet } from '../middleware/ensureWallet.js';
 import { watchlistWriteLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import {
@@ -24,7 +25,7 @@ import {
 
 export const watchlistsRouter = Router();
 
-watchlistsRouter.use(authenticate);
+watchlistsRouter.use(authenticate, ensureWallet);
 
 watchlistsRouter.get('/', listWatchlistsHandler);
 watchlistsRouter.get(

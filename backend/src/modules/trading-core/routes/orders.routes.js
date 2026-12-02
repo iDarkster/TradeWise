@@ -7,6 +7,7 @@ import {
   previewOrderHandler,
 } from '../controllers/orders.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
+import { ensureWallet } from '../middleware/ensureWallet.js';
 import { orderPlacementLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import { idParamSchema } from '../validation/common.schemas.js';
@@ -18,7 +19,7 @@ import {
 
 export const ordersRouter = Router();
 
-ordersRouter.use(authenticate);
+ordersRouter.use(authenticate, ensureWallet);
 
 ordersRouter.post('/preview', validate(previewOrderSchema), previewOrderHandler);
 ordersRouter.post('/', orderPlacementLimiter, validate(placeOrderSchema), placeOrderHandler);

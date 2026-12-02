@@ -2,8 +2,8 @@
  * Module-flag resolution for the trading-core module.
  *
  * `TRADING_CORE_MODULES` is a comma-separated list of the modules to mount.
- * Allowed values: market, watchlist, wallet, charges, trading, portfolio.
- * Default: `market` (only the market module is live out of the box).
+ * Allowed values: market, wallet, charges, portfolio, trading, watchlist.
+ * Default: all six modules (`market,wallet,charges,portfolio,trading,watchlist`).
  *
  * Dependencies are enforced:
  *   - trading  requires wallet + charges + market + portfolio
@@ -15,11 +15,11 @@
 
 export const ALL_MODULES = Object.freeze([
   'market',
-  'watchlist',
   'wallet',
   'charges',
-  'trading',
   'portfolio',
+  'trading',
+  'watchlist',
 ]);
 
 const ALLOWED = new Set(ALL_MODULES);
@@ -75,7 +75,7 @@ export function parseEnabledModules(input) {
 
   // Default when nothing was given.
   if (enabled.length === 0 && problems.length === 0) {
-    enabled.push('market');
+    enabled.push(...ALL_MODULES);
   }
 
   for (const [mod, deps] of Object.entries(DEPENDENCIES)) {
@@ -105,10 +105,5 @@ export function loadEnabledModules(source = process.env) {
   if (present(source.TRADING_CORE_MODULES)) {
     return parseEnabledModules(String(source.TRADING_CORE_MODULES));
   }
-  // Tests keep the full surface by default so the ported suite keeps its
-  // coverage; non-test processes default to the production-safe `market` only.
-  if (String(source.NODE_ENV ?? '').toLowerCase() === 'test') {
-    return [...ALL_MODULES];
-  }
-  return ['market'];
+  return [...ALL_MODULES];
 }

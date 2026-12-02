@@ -5,6 +5,7 @@ import {
   listTradesHandler,
 } from '../controllers/trades.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
+import { ensureWallet } from '../middleware/ensureWallet.js';
 import { tradesExportLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import { idParamSchema } from '../validation/common.schemas.js';
@@ -12,7 +13,7 @@ import { tradesExportQuerySchema, tradesQuerySchema } from '../validation/tradin
 
 export const tradesRouter = Router();
 
-tradesRouter.use(authenticate);
+tradesRouter.use(authenticate, ensureWallet);
 
 tradesRouter.get('/', validate({ query: tradesQuerySchema }), listTradesHandler);
 tradesRouter.get(

@@ -324,6 +324,10 @@ export function settle(client, target, input) {
  * keyed, so the second call replays the original entry.
  */
 export async function createWalletWithInitialCredit(client, userId) {
+  await client.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended('wallet-create:' || $1, 0))",
+    [userId],
+  );
   const setting = await settings.findByKey(INITIAL_BALANCE_SETTING_KEY, client);
   const amountText = setting?.value?.amount ?? DEFAULT_INITIAL_BALANCE.amount;
   const currency = setting?.value?.currency ?? DEFAULT_INITIAL_BALANCE.currency;
@@ -460,9 +464,17 @@ export async function adjustWallet({ adminId, userId, direction, amount, reason,
   }
 
   const result = await withTransaction(async (client) => {
-    const wallet = await wallets.findByUserIdForUpdate(userId, client);
+    let wallet = await wallets.findByUserIdForUpdate(userId, client);
     if (!wallet) {
-      throw AppError.notFound('No account found for this user.', undefined, 'WALLET_NOT_FOUND');
+      const { rows: userRows } = await client.query(
+        'SELECT id FROM trading.user_directory WHERE id = $1',
+        [userId],
+      );
+      if (userRows.length === 0) {
+        throw AppError.notFound('No account found for this user.', undefined, 'WALLET_NOT_FOUND');
+      }
+      await createWalletWithInitialCredit(client, userId);
+      wallet = await wallets.findByUserIdForUpdate(userId, client);
     }
 
     const entryType = direction === 'credit' ? 'ADMIN_CREDIT' : 'ADMIN_DEBIT';

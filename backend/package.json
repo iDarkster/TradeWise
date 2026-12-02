@@ -24,7 +24,11 @@
     "ratelimit:clear:dev": "tsx src/scripts/clearRateLimits.ts",
     "market:seed": "tsx src/scripts/marketSeed.ts",
     "market:sync": "tsx src/scripts/marketSync.ts",
-    "market:smoke": "tsx src/scripts/marketSmoke.ts"
+    "market:smoke": "tsx src/scripts/marketSmoke.ts",
+    "charges:seed": "tsx src/scripts/chargesSeed.ts",
+    "wallet:backfill": "tsx src/scripts/walletBackfill.ts",
+    "wallet:reconcile": "tsx src/scripts/walletReconcile.ts",
+    "trading:reconcile": "tsx src/scripts/tradingReconcile.ts"
   },
   "prisma": {
     "seed": "tsx src/scripts/seedDevAccounts.ts"

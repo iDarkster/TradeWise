@@ -37,18 +37,60 @@ Out of scope and **not** mounted: auth, users, learning, quizzes, notifications,
 alerts, analytics, leaderboard, achievements, admin users/role/status/unlock/
 sessions/audit-log/stats/system.
 
-## 1b. Module flags
+## 1b. Module flags & discovery
 
-`TRADING_CORE_MODULES` (comma list; default `market`). Only enabled modules'
-routes are mounted; disabled modules return the host's normal 404. See
-[`MARKET.md`](./MARKET.md).
+`TRADING_CORE_MODULES` (comma list; default `market,wallet,charges,portfolio,trading,watchlist`).
+Only enabled modules' routes are mounted; disabled modules return the host's
+normal 404. Dependencies enforced at init: `trading` requires `wallet`, `charges`,
+`market`, `portfolio`; `portfolio` requires `market`, `wallet`; `watchlist`
+requires `market`.
 
-## 1c. Scheduler
+`GET /api/trading-core/modules` (always mounted behind authentication) returns:
+
+```json
+{
+  "success": true,
+  "data": {
+    "modules": ["market", "wallet", "charges", "portfolio", "trading", "watchlist"],
+    "schedulerEnabled": false
+  }
+}
+```
+
+## 1c. `ensureWallet` guard
+
+`middleware/ensureWallet.js` runs after `authenticate` on `wallet`, `portfolio`,
+`orders`, `trading`, `trades`, `positions`, `watchlists`, and `POST /api/charges/estimate`.
+On a wallet-less user, it acquires `pg_advisory_xact_lock(hashtextextended('wallet-create:'||userId,0))`
+and creates `trading.wallets` + `INITIAL_CREDIT` via `getOrCreateWallet`. Common path
+is one `SELECT` (`wallets.findByUserId`); host registration is untouched (`wallet:backfill`
+is the bulk path). Deactivated/deleted accounts are rejected by `authenticate` with `401`
+before `ensureWallet` runs.
+
+## 1d. Scheduler
 
 Started only when `ENABLE_SCHEDULER=true` (or `TRADING_SCHEDULER_ENABLED=true`)
-and the `market` module is enabled and `NODE_ENV !== 'test'`. Jobs:
-market-quotes (60s), market-history (weekdays 16:15 IST + bounded catch-up),
-market-profiles (weekly). Health in `trading.scheduler_job_status`.
+and the owning module (`market` or `trading`) is enabled and `NODE_ENV !== 'test'`.
+Jobs:
+* `market-quotes` (60 s), `market-history` (weekdays 16:15 IST + bounded catch-up), `market-profiles` (weekly)
+* `trading-matching` (30 s, `FOR UPDATE SKIP LOCKED`, bounded 500/run), `trading-expiry` (5 min),
+  `outbox-retention` (daily 03:30 IST, deletes processed `> OUTBOX_RETENTION_DAYS` default 30
+  and unprocessed `> OUTBOX_UNPROCESSED_RETENTION_DAYS` default 90 logged at `warn`)
+Health in `trading.scheduler_job_status`.
+
+## 1e. Admin API contract (for teammate 2 — no admin UI mounted)
+
+All `/api/admin/*` endpoints below require an authenticated host session with `role = 'ADMIN'`
+(returns `401 UNAUTHENTICATED` without session, `403 FORBIDDEN` for non-admin, `403 CSRF_TOKEN_INVALID`
+on writes missing `X-CSRF-Token`):
+
+| Endpoint | Purpose | Example response (`data`) |
+|---|---|---|
+| `GET /api/admin/market/status`, `GET/POST/PATCH /api/admin/market/instruments*`, `POST /api/admin/market/refresh` | Instrument catalogue + sync | `{ "total": 53, "active": 53 }` |
+| `GET/POST/PUT/DELETE /api/admin/charges/schedules*`, `POST /api/admin/charges/schedules/:id/activate`, `POST /api/admin/charges/preview` | Versioned charge schedules | `{ "id": "...", "version": 1, "status": "active", "rules": [...] }` |
+| `GET /api/admin/trading/orders*`, `GET /api/admin/trading/trades`, `GET /api/admin/trading/stats`, `GET/PUT /api/admin/trading/config`, `POST /api/admin/trading/match`, `POST /api/admin/trading/reconcile` | Trading supervision & config (`PRACTICE` \| `REALISTIC`) | `{ "mode": "PRACTICE", "priceBandPercent": "20", "maxOrderValue": "10000000.0000" }` |
+| `GET /api/admin/users/:id/wallet`, `GET /api/admin/users/:id/wallet/transactions`, `POST /api/admin/users/:id/wallet/adjust` | User wallet inspection & manual credit/debit (auto-creates wallet if missing) | `{ "wallet": { "availableBalance": "1000500.0000" }, "entry": { "entryType": "ADMIN_CREDIT" }, "replayed": false }` |
+| `GET/PUT /api/admin/settings/initial-balance`, `GET /api/admin/wallets/reconcile` | Initial virtual balance & ledger reconcile | `{ "ok": true, "walletsChecked": 8, "problems": [] }` |
 
 ## 2. Authentication bridge
 
@@ -97,7 +139,8 @@ Set in `.env` / `.env.test` (see `.env.example`):
 * Optional tuning: `QUOTE_FRESH_SECONDS_OPEN`, `QUOTE_FRESH_SECONDS_CLOSED`,
   `QUOTE_STALE_AFTER_SECONDS`, `CHART_CACHE_SECONDS_INTRADAY`,
   `CHART_CACHE_SECONDS_DAILY`, `PROVIDER_TIMEOUT_MS`,
-  `PROVIDER_MAX_CONCURRENCY`, `TRADING_DB_POOL_MAX`.
+  `PROVIDER_MAX_CONCURRENCY`, `TRADING_DB_POOL_MAX`,
+  `OUTBOX_RETENTION_DAYS` (default 30), `OUTBOX_UNPROCESSED_RETENTION_DAYS` (default 90).
 
 The module does not read the host's secrets.
 
