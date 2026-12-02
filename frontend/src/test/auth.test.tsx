@@ -424,7 +424,7 @@ describe("TradeWise M1 Frontend Integration", () => {
   });
 
   describe("Pass 1 Navigation & Admin UI Refinements", () => {
-    it("renders GlobalHeader for regular user with Dashboard and without Settings or Admin Portal", () => {
+    it("renders GlobalHeader for regular user with Markets and without Dashboard, Settings, or Admin Portal", () => {
       useAuthStore.getState().setAuth(mockUser);
 
       render(
@@ -435,12 +435,13 @@ describe("TradeWise M1 Frontend Integration", () => {
         </ThemeProvider>,
       );
 
-      expect(screen.getByRole("link", { name: /Dashboard/i })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /^Markets$/i })).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /^Dashboard$/i })).not.toBeInTheDocument();
       expect(screen.queryByRole("link", { name: /^Settings$/i })).not.toBeInTheDocument();
       expect(screen.queryByRole("link", { name: /Admin Portal/i })).not.toBeInTheDocument();
 
       const brandLink = screen.getByRole("link", { name: /TradeWise/i });
-      expect(brandLink).toHaveAttribute("href", "/");
+      expect(brandLink).toHaveAttribute("href", "/explore");
     });
 
     it("renders GlobalHeader for admin with Admin Portal and without Dashboard or Settings", () => {
@@ -516,7 +517,7 @@ describe("TradeWise M1 Frontend Integration", () => {
       expect(screen.queryByText("Frontend Foundation Reconstructed")).not.toBeInTheDocument();
     });
 
-    it("renders foundation dashboard on BootstrapPage for regular user", () => {
+    it("redirects regular user landing on BootstrapPage directly to /explore", () => {
       useAuthStore.getState().setAuth(mockUser);
 
       render(
@@ -524,12 +525,14 @@ describe("TradeWise M1 Frontend Integration", () => {
           <MemoryRouter initialEntries={["/"]}>
             <Routes>
               <Route path="/" element={<BootstrapPage />} />
+              <Route path="/explore" element={<div>Markets Explore Landing</div>} />
             </Routes>
           </MemoryRouter>
         </ThemeProvider>,
       );
 
-      expect(screen.getByText("Frontend Foundation Reconstructed")).toBeInTheDocument();
+      expect(screen.getByText("Markets Explore Landing")).toBeInTheDocument();
+      expect(screen.queryByText("Frontend Foundation Reconstructed")).not.toBeInTheDocument();
     });
   });
 

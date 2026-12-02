@@ -34,7 +34,10 @@ export function GlobalHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link to={isAdmin ? "/admin/users" : "/"} className={styles.brandLink}>
+        <Link
+          to={isAdmin ? "/admin/users" : isAuthenticated ? "/explore" : "/"}
+          className={styles.brandLink}
+        >
           <div className={styles.logo}>TW</div>
           <div className={styles.brandText}>
             <span className={styles.brandTitle}>TradeWise</span>
@@ -57,26 +60,16 @@ export function GlobalHeader() {
           {isAuthenticated && (
             <>
               {!isAdmin && (
-                <>
-                  <NavLink
-                    to="/explore"
-                    className={({ isActive }) =>
-                      [styles.navLink, isActive || isMarketsArea ? styles.active : ""]
-                        .filter(Boolean)
-                        .join(" ")
-                    }
-                  >
-                    Markets
-                  </NavLink>
-                  <NavLink
-                    to="/"
-                    className={({ isActive }) =>
-                      [styles.navLink, isActive ? styles.active : ""].filter(Boolean).join(" ")
-                    }
-                  >
-                    Dashboard
-                  </NavLink>
-                </>
+                <NavLink
+                  to="/explore"
+                  className={({ isActive }) =>
+                    [styles.navLink, isActive || isMarketsArea ? styles.active : ""]
+                      .filter(Boolean)
+                      .join(" ")
+                  }
+                >
+                  Markets
+                </NavLink>
               )}
 
               {isAdmin && (

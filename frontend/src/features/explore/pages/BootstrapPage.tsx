@@ -13,6 +13,10 @@ export function BootstrapPage() {
     return <Navigate to="/admin/users" replace />;
   }
 
+  if (isAuthenticated) {
+    return <Navigate to="/explore" replace />;
+  }
+
   return (
     <div className={styles.container}>
       <main className={styles.main}>
