@@ -56,7 +56,7 @@ function MarketHeader() {
             role="tablist"
             aria-label="Market sections"
             onKeyDown={handleKeyDown}
-            className="flex items-center gap-5 overflow-x-auto pr-6 md:pr-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex items-center gap-3.5 overflow-x-auto pr-6 md:pr-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {visibleTabs.map((tab, index) => {
               const selected = tab.id === activeId;
@@ -94,7 +94,7 @@ function MarketHeader() {
           <button
             type="button"
             onClick={openSearch}
-            className="inline-flex h-10 min-w-0 flex-1 items-center gap-2 rounded-sm border border-default bg-surface px-3 text-body-s text-secondary transition-colors hover:bg-hover hover:text-primary md:w-64 md:flex-initial"
+            className="inline-flex h-10 min-w-0 flex-1 items-center gap-2 rounded-sm border border-default bg-surface px-3 text-body-s text-secondary transition-colors hover:bg-hover hover:text-primary md:w-52 md:flex-initial lg:w-56"
           >
             <SearchIcon className="h-4 w-4 shrink-0" />
             <span className="flex-1 truncate text-left">Search stocks and indices</span>
