@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "../../../components/ui/Button.js";
 import { Input } from "../../../components/ui/Input.js";
 import { Card } from "../../../components/ui/Card.js";
+import { BrandLogo } from "../../../components/ui/BrandLogo.js";
 import { loginSchema, type LoginFormData } from "../schemas/authSchemas.js";
 import { zodResolver } from "../../../lib/validation/resolver.js";
 import { authApi } from "../api/authApi.js";
@@ -55,7 +56,7 @@ export function LoginPage() {
     <div className={styles.pageContainer}>
       <Card className={styles.loginCard}>
         <div className={styles.brandHeader}>
-          <div className={styles.logo}>TW</div>
+          <BrandLogo size={54} className={styles.logo} />
           <h1 className={styles.title}>Welcome back</h1>
           <p className={styles.subtitle}>Log in to your TradeWise paper-trading account</p>
         </div>

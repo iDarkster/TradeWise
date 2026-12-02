@@ -4,6 +4,7 @@ import { ChevronDown, Sun, Moon } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore.js";
 import { useTheme } from "../../hooks/useTheme.js";
 import { Button } from "../ui/Button.js";
+import { BrandLogo } from "../ui/BrandLogo.js";
 import { ProfileMenu } from "./ProfileMenu.js";
 import styles from "./GlobalHeader.module.css";
 
@@ -38,7 +39,7 @@ export function GlobalHeader() {
           to={isAdmin ? "/admin/users" : isAuthenticated ? "/explore" : "/"}
           className={styles.brandLink}
         >
-          <div className={styles.logo}>TW</div>
+          <BrandLogo size={38} decorative />
           <div className={styles.brandText}>
             <span className={styles.brandTitle}>TradeWise</span>
             <span className={styles.brandTagline}>Learn • Practice • Trade</span>

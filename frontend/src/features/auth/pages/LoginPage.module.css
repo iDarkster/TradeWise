@@ -17,16 +17,6 @@
 }
 
 .logo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  background-color: var(--color-brand-primary);
-  color: var(--color-text-on-accent);
-  font-weight: var(--fw-semibold);
-  font-size: var(--fs-h4);
-  border-radius: var(--radius-md);
   margin-bottom: var(--space-3);
 }
 

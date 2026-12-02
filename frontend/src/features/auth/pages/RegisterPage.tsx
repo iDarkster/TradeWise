@@ -5,6 +5,7 @@ import { Check, X } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { Input } from "../../../components/ui/Input.js";
 import { Card } from "../../../components/ui/Card.js";
+import { BrandLogo } from "../../../components/ui/BrandLogo.js";
 import { registerSchema, type RegisterFormData } from "../schemas/authSchemas.js";
 import { zodResolver } from "../../../lib/validation/resolver.js";
 import { authApi } from "../api/authApi.js";
@@ -92,7 +93,7 @@ export function RegisterPage() {
     <div className={styles.pageContainer}>
       <Card className={styles.registerCard}>
         <div className={styles.brandHeader}>
-          <div className={styles.logo}>TW</div>
+          <BrandLogo size={54} className={styles.logo} />
           <h1 className={styles.title}>Create your account</h1>
           <p className={styles.subtitle}>Start your paper trading journey with ₹1,00,000 virtual cash</p>
         </div>
