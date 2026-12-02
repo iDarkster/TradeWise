@@ -80,7 +80,7 @@ export function Sheet({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-stretch md:justify-end">
+    <div className="fixed inset-0 z-[1100] flex items-end justify-center md:items-stretch md:justify-end">
       <div className="absolute inset-0 bg-scrim" aria-hidden="true" onClick={() => onClose?.()} />
 
       <div

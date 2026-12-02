@@ -189,7 +189,7 @@ export function GlobalSearch({ open, onClose }) {
   const noResults = term.length > 0 && search.isSuccess && rows.length === 0;
 
   return createPortal(
-    <div className="fixed inset-0 z-50" role="presentation">
+    <div className="fixed inset-0 z-[1100]" role="presentation">
       <div
         className="absolute inset-0 bg-scrim"
         aria-hidden="true"

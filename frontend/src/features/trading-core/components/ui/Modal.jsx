@@ -83,7 +83,7 @@ export function Modal({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+    <div className="fixed inset-0 z-[1100] flex items-end justify-center p-4 sm:items-center">
       <div className="absolute inset-0 bg-scrim" aria-hidden="true" onClick={() => onClose?.()} />
       <div
         ref={panelRef}
