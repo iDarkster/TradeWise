@@ -533,3 +533,7 @@ allows only `ORDER_PLACED`, `ORDER_EXECUTED`, `ORDER_REJECTED` and
 events with `FOR UPDATE SKIP LOCKED`, set `processed_at`, and extend the
 `event_type` CHECK in its own migration. Notifications, price alerts and
 announcements are out of scope for this integration phase.
+
+### A8. Legacy NEW snapshot quarantined in `legacy_new_snapshot`
+
+The legacy NEW snapshot that existed in `public` from an earlier experiment was quarantined in schema `legacy_new_snapshot`; not dropped. See [`docs/trading-core/DATABASE.md`](./trading-core/DATABASE.md) §15.

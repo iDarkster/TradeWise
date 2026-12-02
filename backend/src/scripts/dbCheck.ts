@@ -223,6 +223,31 @@ async function main(): Promise<void> {
       if (code !== "42P01" && code !== "3F000") throw error;
       failures.push({ check: "migrations", detail: "trading.trading_migrations does not exist" });
     }
+
+    // Shadow-table guard: fail if any table or view name exists in both `public` and `trading`.
+    // A shadow table in `public` (e.g. from an unintended migration) risks silent schema leakage
+    // or confusion alongside `trading.*` when search_path includes both schemas.
+    const shadows = await client.query<{ name: string; public_kind: string; trading_kind: string }>(
+      `SELECT p.name, p.kind AS public_kind, t.kind AS trading_kind
+         FROM (
+           SELECT tablename AS name, 'table' AS kind FROM pg_tables WHERE schemaname = 'public'
+           UNION ALL
+           SELECT viewname AS name, 'view' AS kind FROM pg_views WHERE schemaname = 'public'
+         ) p
+         JOIN (
+           SELECT tablename AS name, 'table' AS kind FROM pg_tables WHERE schemaname = 'trading'
+           UNION ALL
+           SELECT viewname AS name, 'view' AS kind FROM pg_views WHERE schemaname = 'trading'
+         ) t ON p.name = t.name
+        ORDER BY p.name`,
+    );
+    for (const row of shadows.rows) {
+      failures.push({
+        check: "shadow-table",
+        detail: `${row.public_kind} "${row.name}" exists in both public and trading (${row.trading_kind})`,
+      });
+    }
+    notes.push("0 shadow tables/views in public matching trading");
   } finally {
     await client.end();
   }

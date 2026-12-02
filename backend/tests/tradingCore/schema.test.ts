@@ -6,11 +6,18 @@ import { closeDb, db, ensureTradingSchema } from "./helpers/tradingDb.js";
 
 const BACKEND_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-function runCheck(): Promise<number | null> {
+function runCheck(): Promise<{ code: number | null; output: string }> {
   return new Promise((resolvePromise, rejectPromise) => {
     const child = spawn("npx", ["tsx", "src/scripts/dbCheck.ts"], { cwd: BACKEND_ROOT });
+    let output = "";
+    child.stdout.on("data", (chunk: Buffer) => {
+      output += chunk.toString();
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      output += chunk.toString();
+    });
     child.on("error", rejectPromise);
-    child.on("close", (code) => resolvePromise(code));
+    child.on("close", (code) => resolvePromise({ code, output }));
   });
 }
 
@@ -152,6 +159,29 @@ describe("trading schema structure", () => {
   });
 
   it("passes the db:check gate", async () => {
-    await expect(runCheck()).resolves.toBe(0);
+    const res = await runCheck();
+    expect(res.code).toBe(0);
+  }, 60_000);
+
+  it("fails db:check when a shadow table or view exists in both public and trading", async () => {
+    await db().query("CREATE TABLE public.instruments (id integer)");
+    try {
+      const res = await runCheck();
+      expect(res.code).toBe(1);
+      expect(res.output).toContain("[shadow-table]");
+      expect(res.output).toContain("instruments");
+    } finally {
+      await db().query("DROP TABLE IF EXISTS public.instruments");
+    }
+
+    await db().query("CREATE VIEW public.user_directory AS SELECT 1 AS ok");
+    try {
+      const res = await runCheck();
+      expect(res.code).toBe(1);
+      expect(res.output).toContain("[shadow-table]");
+      expect(res.output).toContain("user_directory");
+    } finally {
+      await db().query("DROP VIEW IF EXISTS public.user_directory");
+    }
   }, 60_000);
 });

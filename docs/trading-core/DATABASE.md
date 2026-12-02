@@ -307,3 +307,30 @@ event exists if and only if the state change committed.
   depends on `citext` (for example leftover `public.users`), the final rollback
   step will fail; drop the schema instead (`db:reset:all`, or
   `DROP SCHEMA trading CASCADE`).
+
+## 15. Quarantine of the legacy `public` NEW-schema snapshot
+
+An earlier experiment (tracked in `_prisma_migrations` under
+`20261120000000_m4_market_data_instruments`, absent from the repository) created
+lowercase NEW-project tables and enums directly in `public` alongside OLD's
+capitalised Prisma tables (`users`, `wallets`, `orders`, `instruments`,
+`price_history`, …). To eliminate schema ambiguity without deleting any legacy
+rows, those 40 tables and 29 legacy-only enums were **quarantined** (moved,
+nothing dropped/truncated/deleted) into a dedicated `legacy_new_snapshot` schema,
+and `public.sync_user_to_legacy()` had its `search_path` pointed at
+`legacy_new_snapshot, public`.
+
+* Nothing was deleted; `legacy_new_snapshot` is not on any application or module
+  `search_path`.
+* **Rollback:** the exact generated move and reverse scripts live outside the
+  repo at `/Users/layyzy/tradewise_migration_notes/quarantine_public_strays.sql`
+  and `/Users/layyzy/tradewise_migration_notes/rollback_quarantine.sql` (full
+  pre-quarantine `pg_dump` under `/Users/layyzy/tradewise_migration_notes/backups/`):
+  ```bash
+  psql -v ON_ERROR_STOP=1 -1 -f /Users/layyzy/tradewise_migration_notes/rollback_quarantine.sql
+  ```
+* **Permanent removal:** dropping `legacy_new_snapshot` is a later, explicit
+  owner decision to be taken only after confirming a fresh backup exists.
+* **Recurrence guard:** `npm run db:check` enforces a `shadow-table` check that
+  fails (exit 1) if any table or view name exists in both `public` and
+  `trading`.
