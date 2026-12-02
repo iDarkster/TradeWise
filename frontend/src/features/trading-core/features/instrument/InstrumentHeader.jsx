@@ -8,6 +8,8 @@ import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { InstrumentLogo } from '../../components/ui/InstrumentLogo.jsx';
 import { PriceDelta } from '../../components/ui/PriceDelta.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
+import { AddToWatchlistButton } from '../watchlist/AddToWatchlistButton.jsx';
+import { useModules } from '../../hooks/useModules.js';
 
 const MARKET_LABEL = {
   open: 'Market open',
@@ -21,6 +23,7 @@ const MARKET_LABEL = {
  * detail page will reuse this with charts and order actions below it.
  */
 export function InstrumentHeader({ instrument, quote, status, error, onRetry }) {
+  const { hasModule } = useModules();
   if (status === 'loading') {
     return (
       <div role="status" className="space-y-3">
@@ -81,6 +84,14 @@ export function InstrumentHeader({ instrument, quote, status, error, onRetry }) 
           <Badge className="ml-auto hidden shrink-0 sm:inline-flex">{instrument.sector}</Badge>
         ) : null}
       </div>
+
+      {/* Right-aligned beside the identity on desktop; below the price on
+          smaller screens. Watchlist toggle is available for stocks and indices. */}
+      {hasModule('watchlist') ? (
+        <div className="order-4 flex w-full flex-wrap gap-2 lg:order-none lg:col-start-2 lg:row-start-1 lg:w-auto lg:justify-end">
+          <AddToWatchlistButton instrument={instrument} />
+        </div>
+      ) : null}
 
       <div className="order-2 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:order-none">
         <InstrumentPrice quote={quote} isIndex={isIndex} currency={instrument.currency} />
