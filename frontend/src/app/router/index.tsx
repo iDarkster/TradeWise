@@ -1,4 +1,6 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
+
 import { AppShell } from "../../components/navigation/AppShell.js";
 import {
   ProtectedRoute,
@@ -23,6 +25,17 @@ import { LearningCataloguePage } from "../../features/learning/pages/LearningCat
 import { ModuleDetailPage } from "../../features/learning/pages/ModuleDetailPage.js";
 import { LessonPage } from "../../features/learning/pages/LessonPage.js";
 import { NotFoundView } from "../../components/feedback/NotFoundView.js";
+
+// trading-core market pages are split into their own lazy chunks.
+const MarketLayout = lazy(() => import("../../features/trading-core/MarketLayout.jsx"));
+const ExplorePage = lazy(() => import("../../features/trading-core/pages/Explore.jsx"));
+const StocksPage = lazy(() => import("../../features/trading-core/pages/Stocks.jsx"));
+const InstrumentPage = lazy(() => import("../../features/trading-core/pages/Instrument.jsx"));
+const IndexDetailPage = lazy(() => import("../../features/trading-core/pages/IndexDetail.jsx"));
+
+function LazyPage({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={<div aria-busy="true" style={{ minHeight: 240 }} />}>{children}</Suspense>;
+}
 
 export const router = createBrowserRouter([
   {
@@ -68,6 +81,47 @@ export const router = createBrowserRouter([
           {
             path: "learning/lessons/:id",
             element: <LessonPage />,
+          },
+          {
+            element: (
+              <Suspense fallback={<div aria-busy="true" style={{ minHeight: 240 }} />}>
+                <MarketLayout />
+              </Suspense>
+            ),
+            children: [
+              {
+                path: "explore",
+                element: (
+                  <LazyPage>
+                    <ExplorePage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "stocks",
+                element: (
+                  <LazyPage>
+                    <StocksPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "stocks/:exchange/:symbol",
+                element: (
+                  <LazyPage>
+                    <InstrumentPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "indices/:symbol",
+                element: (
+                  <LazyPage>
+                    <IndexDetailPage />
+                  </LazyPage>
+                ),
+              },
+            ],
           },
           {
             path: "settings",

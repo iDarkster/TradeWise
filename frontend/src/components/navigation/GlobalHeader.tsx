@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown, Sun, Moon } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore.js";
 import { useTheme } from "../../hooks/useTheme.js";
@@ -11,6 +11,11 @@ export function GlobalHeader() {
   const { user, isAuthenticated, isAdmin } = useAuthStore();
   const { theme, toggleTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
+  const isMarketsArea =
+    location.pathname === "/explore" ||
+    location.pathname.startsWith("/stocks") ||
+    location.pathname.startsWith("/indices");
 
   const getInitials = (name?: string) => {
     if (!name) return "TW";
@@ -45,14 +50,26 @@ export function GlobalHeader() {
           {isAuthenticated && (
             <>
               {!isAdmin && (
-                <NavLink
-                  to="/"
-                  className={({ isActive }) =>
-                    [styles.navLink, isActive ? styles.active : ""].filter(Boolean).join(" ")
-                  }
-                >
-                  Dashboard
-                </NavLink>
+                <>
+                  <NavLink
+                    to="/explore"
+                    className={({ isActive }) =>
+                      [styles.navLink, isActive || isMarketsArea ? styles.active : ""]
+                        .filter(Boolean)
+                        .join(" ")
+                    }
+                  >
+                    Markets
+                  </NavLink>
+                  <NavLink
+                    to="/"
+                    className={({ isActive }) =>
+                      [styles.navLink, isActive ? styles.active : ""].filter(Boolean).join(" ")
+                    }
+                  >
+                    Dashboard
+                  </NavLink>
+                </>
               )}
 
               {isAdmin && (
