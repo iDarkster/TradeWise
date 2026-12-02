@@ -1,0 +1,69 @@
+/*
+ * Scoped mini-reset replacing Tailwind preflight for the module only.
+ * Every selector is rooted at `.tc-root`; nothing outside it is touched.
+ */
+
+.tc-root *,
+.tc-root *::before,
+.tc-root *::after {
+  box-sizing: border-box;
+}
+
+.tc-root h1,
+.tc-root h2,
+.tc-root h3,
+.tc-root h4,
+.tc-root p,
+.tc-root figure,
+.tc-root blockquote,
+.tc-root dl,
+.tc-root dd,
+.tc-root ul,
+.tc-root ol {
+  margin: 0;
+  padding: 0;
+}
+
+.tc-root ul,
+.tc-root ol {
+  list-style: none;
+}
+
+.tc-root button,
+.tc-root input,
+.tc-root select,
+.tc-root textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.tc-root button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tc-root img,
+.tc-root svg {
+  display: block;
+  max-width: 100%;
+}
+
+.tc-root table {
+  border-collapse: collapse;
+}
+
+.tc-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tc-root .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-root :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

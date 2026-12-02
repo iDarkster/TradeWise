@@ -1,0 +1,28 @@
+/*
+ * trading-core token policy.
+ *
+ * OLD wins for names it already defines. This file only (a) aliases NEW's
+ * variable names to OLD's variables for the same concept and (b) adds the few
+ * NEW-only tokens the in-scope components actually use.
+ *
+ * New names are scoped to `.tc-root` so nothing leaks into OLD's pages.
+ * Aliases resolve against OLD's [data-theme] variables at use time.
+ */
+
+.tc-root {
+  /* NEW name -> OLD name (same concept). */
+  --color-btn-primary-bg: var(--color-brand-primary);
+  --color-text-on-avatar: var(--color-text-on-accent);
+  --color-btn-secondary-border: var(--color-border-hover);
+  --color-btn-tint-bg: var(--color-success-bg);
+  --color-btn-tint-text: var(--color-success-text);
+  --color-input-bg: var(--color-bg-surface);
+  --color-input-border: var(--color-border-default);
+
+  /* NEW-only token used by selected pills. */
+  --color-state-selected-pill: #eeeff2;
+}
+
+[data-theme='dark'] .tc-root {
+  --color-state-selected-pill: #26282c;
+}
