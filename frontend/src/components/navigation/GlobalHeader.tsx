@@ -15,7 +15,14 @@ export function GlobalHeader() {
   const isMarketsArea =
     location.pathname === "/explore" ||
     location.pathname.startsWith("/stocks") ||
-    location.pathname.startsWith("/indices");
+    location.pathname.startsWith("/indices") ||
+    location.pathname.startsWith("/holdings") ||
+    location.pathname.startsWith("/positions") ||
+    location.pathname.startsWith("/orders") ||
+    location.pathname.startsWith("/watchlist") ||
+    location.pathname.startsWith("/wallet") ||
+    location.pathname.startsWith("/charges") ||
+    location.pathname.startsWith("/portfolio");
 
   const getInitials = (name?: string) => {
     if (!name) return "TW";
