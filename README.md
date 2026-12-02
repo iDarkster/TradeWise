@@ -55,7 +55,11 @@ control. Prisma migrations still own `public`; both histories are applied with
 the outbox contract and the `prisma migrate reset` hazard are documented in
 [`docs/trading-core/DATABASE.md`](./docs/trading-core/DATABASE.md). The mounted
 server routes, host auth bridge, environment variables and tests are documented
-in [`docs/trading-core/SERVER.md`](./docs/trading-core/SERVER.md).
+in [`docs/trading-core/SERVER.md`](./docs/trading-core/SERVER.md); the market
+data runtime (provider, jobs, seed/sync scripts) in
+[`docs/trading-core/MARKET.md`](./docs/trading-core/MARKET.md); and the market
+client screens (Explore, All stocks, stock/index detail, search, ticker) in
+[`docs/trading-core/CLIENT.md`](./docs/trading-core/CLIENT.md).
 
 From `backend/`:
 
