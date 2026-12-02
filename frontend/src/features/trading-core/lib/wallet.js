@@ -1,9 +1,9 @@
 /** Presentation helpers for the wallet ledger (no money math here). */
 
 export const TRANSACTION_ENTRY_LABELS = {
-  INITIAL_CREDIT: 'Initial balance',
-  ADMIN_CREDIT: 'Added by admin',
-  ADMIN_DEBIT: 'Removed by admin',
+  INITIAL_CREDIT: 'Initial virtual funds',
+  ADMIN_CREDIT: 'Funds added by admin',
+  ADMIN_DEBIT: 'Funds removed by admin',
   ORDER_RESERVE: 'Reserved for order',
   ORDER_RELEASE: 'Released from order',
   BUY_SETTLEMENT: 'Stock purchase',

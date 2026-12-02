@@ -21,37 +21,56 @@ afterEach(() => {
 });
 
 describe('market routing', () => {
-  it('mounts the market routes', () => {
+  it('mounts all eleven trading-core routes', () => {
     const paths = flatten(router.routes);
-    expect(paths).toContain('/explore');
-    expect(paths).toContain('/stocks');
-    expect(paths).toContain('/stocks/:exchange/:symbol');
-    expect(paths).toContain('/indices/:symbol');
+    for (const expected of [
+      '/explore',
+      '/stocks',
+      '/stocks/:exchange/:symbol',
+      '/indices/:symbol',
+      '/holdings',
+      '/portfolio/analysis',
+      '/positions',
+      '/orders',
+      '/watchlist',
+      '/wallet',
+      '/charges',
+    ]) {
+      expect(paths).toContain(expected);
+    }
   });
 
-  it('redirects an unauthenticated visit to /explore to the login page', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({
-        ok: false,
-        status: 401,
-        statusText: 'Unauthorized',
-        json: async () => ({
-          success: false,
-          error: { code: 'UNAUTHENTICATED', message: 'Not signed in' },
-        }),
-      })),
-    );
-    useAuthStore.setState({ status: 'unauthenticated', user: null, isAuthenticated: false, isAdmin: false });
+  it.each(['/explore', '/holdings', '/orders', '/watchlist', '/wallet', '/charges'])(
+    'redirects an unauthenticated visit to %s to the login page',
+    async (protectedPath) => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => ({
+          ok: false,
+          status: 401,
+          statusText: 'Unauthorized',
+          json: async () => ({
+            success: false,
+            error: { code: 'UNAUTHENTICATED', message: 'Not signed in' },
+          }),
+        })),
+      );
+      useAuthStore.setState({
+        status: 'unauthenticated',
+        user: null,
+        isAuthenticated: false,
+        isAdmin: false,
+      });
 
-    const memoryRouter = createMemoryRouter(router.routes, { initialEntries: ['/explore'] });
-    render(
-      <AppProviders>
-        <RouterProvider router={memoryRouter} />
-      </AppProviders>,
-    );
+      const memoryRouter = createMemoryRouter(router.routes, { initialEntries: [protectedPath] });
+      render(
+        <AppProviders>
+          <RouterProvider router={memoryRouter} />
+        </AppProviders>,
+      );
 
-    await waitFor(() => expect(memoryRouter.state.location.pathname).toBe('/login'));
-    expect(await screen.findByText(/welcome back/i)).toBeInTheDocument();
-  });
+      await waitFor(() => expect(memoryRouter.state.location.pathname).toBe('/login'));
+      expect(await screen.findByText(/welcome back/i)).toBeInTheDocument();
+    },
+  );
 });
