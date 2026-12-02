@@ -9,6 +9,7 @@ import { SearchProvider } from './components/search/SearchProvider.jsx';
 import { useSearchOverlay } from './components/search/search-overlay-context.js';
 import { TcPortalRootContext } from './components/layout/TcPortalRoot.jsx';
 import { IndexTickerStrip } from './components/market/IndexTickerStrip.jsx';
+import { BalanceChip } from './components/market/BalanceChip.jsx';
 import { SearchIcon } from './components/ui/icons.jsx';
 import { searchShortcutLabel } from './lib/platform.js';
 import './styles/trading-core-tokens.css';
@@ -88,17 +89,20 @@ function MarketHeader() {
           />
         </div>
 
-        <button
-          type="button"
-          onClick={openSearch}
-          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-sm border border-default bg-surface px-3 text-body-s text-secondary transition-colors hover:bg-hover hover:text-primary md:w-64"
-        >
-          <SearchIcon className="h-4 w-4" />
-          <span className="flex-1 text-left">Search stocks and indices</span>
-          <kbd className="hidden rounded-xs border border-default px-1.5 py-0.5 text-caption text-muted md:inline">
-            {searchShortcutLabel()}
-          </kbd>
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <BalanceChip />
+          <button
+            type="button"
+            onClick={openSearch}
+            className="inline-flex h-10 min-w-0 flex-1 items-center gap-2 rounded-sm border border-default bg-surface px-3 text-body-s text-secondary transition-colors hover:bg-hover hover:text-primary md:w-64 md:flex-initial"
+          >
+            <SearchIcon className="h-4 w-4 shrink-0" />
+            <span className="flex-1 truncate text-left">Search stocks and indices</span>
+            <kbd className="hidden rounded-xs border border-default px-1.5 py-0.5 text-caption text-muted md:inline">
+              {searchShortcutLabel()}
+            </kbd>
+          </button>
+        </div>
       </div>
     </div>
   );
