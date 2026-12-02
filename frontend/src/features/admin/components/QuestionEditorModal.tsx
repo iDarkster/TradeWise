@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { Input } from "../../../components/ui/Input.js";
 import { Modal } from "../../../components/ui/Modal.js";
+import { ScenarioSelector } from "./ScenarioSelector.js";
 import type {
   AdminQuizQuestion,
   CreateQuestionInput,
@@ -91,6 +92,7 @@ export function QuestionEditorModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      size="lg"
       title={isEditing ? "Edit Question" : "Add Single-Choice Question"}
       footer={
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)" }}>
@@ -145,25 +147,23 @@ export function QuestionEditorModal({
           />
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: "var(--space-3)" }}>
-          <Input
-            id="q-points"
-            label="Points"
-            type="number"
-            min="1"
-            max="1000"
-            value={points}
-            onChange={(e) => setPoints(Number(e.target.value))}
-            required
-          />
-          <Input
-            id="q-scenario"
-            label="MarketScenario UUID (Optional)"
-            value={scenarioId}
-            onChange={(e) => setScenarioId(e.target.value)}
-            placeholder="e.g. a1b2c3d4-e5f6-..."
-          />
-        </div>
+        <Input
+          id="q-points"
+          label="Points"
+          type="number"
+          min="1"
+          max="1000"
+          value={points}
+          onChange={(e) => setPoints(Number(e.target.value))}
+          required
+        />
+
+        <ScenarioSelector
+          value={scenarioId}
+          onChange={setScenarioId}
+          required={false}
+          label="Market Scenario (Optional)"
+        />
 
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
           <span style={{ fontSize: "var(--font-size-xs)", fontWeight: 600 }}>

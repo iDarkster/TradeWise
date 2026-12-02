@@ -462,3 +462,74 @@ export interface AdminLessonDetail {
 export interface BatchReplaceBlocksInput {
   blocks: ContentBlockInput[];
 }
+
+/* -------------------------------------------------------------------------- */
+/* Admin Scenario Management Types (M2)                                       */
+/* -------------------------------------------------------------------------- */
+
+export type ScenarioDifficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+
+export interface AdminScenarioCandle {
+  id: string;
+  scenarioId: string;
+  sequenceIndex: number;
+  timestamp: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface AdminScenarioSummary {
+  id: string;
+  name: string;
+  description: string;
+  scenarioType: string;
+  difficulty: ScenarioDifficulty;
+  generationType: "SYSTEM_GENERATED" | "ADMIN_CREATED";
+  timeframe: string;
+  createdAt: string;
+  updatedAt: string;
+  candleCount: number;
+  referenceCount: number;
+}
+
+export interface AdminScenarioDetail extends Omit<AdminScenarioSummary, "candleCount"> {
+  references: {
+    contentBlocks: number;
+    lessonLinks: number;
+    questions: number;
+  };
+  candles: AdminScenarioCandle[];
+}
+
+export interface AdminScenarioListResponse {
+  scenarios: AdminScenarioSummary[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface CreateScenarioInput {
+  name: string;
+  description: string;
+  scenarioType: string;
+  difficulty: ScenarioDifficulty;
+  timeframe: string;
+}
+
+export type UpdateScenarioInput = Partial<CreateScenarioInput>;
+
+export interface ScenarioCandleInput {
+  sequenceIndex?: number;
+  timestamp: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}

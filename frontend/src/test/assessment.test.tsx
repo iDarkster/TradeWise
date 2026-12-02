@@ -54,6 +54,7 @@ describe("M3 Assessment Frontend", () => {
         onClose={onClose}
         onSave={onSave}
       />,
+      { wrapper: createWrapper() },
     );
 
     await user.type(screen.getByLabelText(/Question Prompt/i), "What is a Doji?");

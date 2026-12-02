@@ -21,6 +21,8 @@ import { AdminModuleDetailPage } from "../../features/admin/pages/AdminModuleDet
 import { AdminLessonDetailPage } from "../../features/admin/pages/AdminLessonDetailPage.js";
 import { AdminQuizzesPage } from "../../features/admin/pages/AdminQuizzesPage.js";
 import { AdminQuizDetailPage } from "../../features/admin/pages/AdminQuizDetailPage.js";
+import { AdminScenariosPage } from "../../features/admin/pages/AdminScenariosPage.js";
+import { AdminScenarioDetailPage } from "../../features/admin/pages/AdminScenarioDetailPage.js";
 import { LearningCataloguePage } from "../../features/learning/pages/LearningCataloguePage.js";
 import { ModuleDetailPage } from "../../features/learning/pages/ModuleDetailPage.js";
 import { LessonPage } from "../../features/learning/pages/LessonPage.js";
@@ -149,6 +151,14 @@ export const router = createBrowserRouter([
               {
                 path: "quizzes/:id",
                 element: <AdminQuizDetailPage />,
+              },
+              {
+                path: "scenarios",
+                element: <AdminScenariosPage />,
+              },
+              {
+                path: "scenarios/:id",
+                element: <AdminScenarioDetailPage />,
               },
               {
                 path: "audit-logs",

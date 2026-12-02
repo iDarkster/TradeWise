@@ -82,6 +82,12 @@
   gap: var(--space-3);
 }
 
+@media (max-width: 640px) {
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+}
+
 .checkboxLabel {
   display: inline-flex;
   align-items: center;

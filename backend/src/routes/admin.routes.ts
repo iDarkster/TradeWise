@@ -13,6 +13,7 @@ import {
 import { adminModuleRouter } from "./adminModule.routes.js";
 import { adminLessonRouter } from "./adminLesson.routes.js";
 import { adminQuizRouter } from "./adminQuiz.routes.js";
+import { adminScenarioRouter } from "./adminScenario.routes.js";
 
 /**
  * Administrator endpoints.
@@ -80,5 +81,6 @@ router.get(
 router.use("/modules", adminModuleRouter);
 router.use("/lessons", adminLessonRouter);
 router.use("/quizzes", adminQuizRouter);
+router.use("/scenarios", adminScenarioRouter);
 
 export { router as adminRouter };

@@ -3,6 +3,7 @@ import { Button } from "../../../components/ui/Button.js";
 import { Input } from "../../../components/ui/Input.js";
 import { Modal } from "../../../components/ui/Modal.js";
 import { ContentBlockRenderer } from "../../learning/components/ContentBlockRenderer.js";
+import { ScenarioSelector } from "./ScenarioSelector.js";
 import type {
   AdminContentBlock,
   CalloutVariant,
@@ -202,6 +203,7 @@ export function ContentBlockEditorModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      size="lg"
       title={isEditing ? `Edit ${type} Block` : "Add Content Block"}
       footer={
         <div style={{ display: "flex", justifyContent: "space-between", width: "100%", alignItems: "center" }}>
@@ -448,12 +450,11 @@ export function ContentBlockEditorModal({
         {type === "SCENARIO" && (
           <>
             <div className={styles.fieldGroup}>
-              <Input
-                label="Scenario UUID"
+              <ScenarioSelector
                 value={scenarioId}
-                onChange={(e) => setScenarioId(e.target.value)}
-                placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
+                onChange={setScenarioId}
                 required
+                label="Select Market Scenario"
               />
             </div>
             <div className={styles.row2}>

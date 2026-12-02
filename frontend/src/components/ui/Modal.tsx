@@ -8,9 +8,17 @@ export interface ModalProps {
   title: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  size?: "sm" | "md" | "lg";
 }
 
-export function Modal({ isOpen, onClose, title, children, footer }: ModalProps) {
+export function Modal({
+  isOpen,
+  onClose,
+  title,
+  children,
+  footer,
+  size = "md",
+}: ModalProps) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -35,6 +43,9 @@ export function Modal({ isOpen, onClose, title, children, footer }: ModalProps) 
 
   if (!isOpen) return null;
 
+  const sizeClass =
+    size === "lg" ? styles.sizeLg : size === "sm" ? styles.sizeSm : styles.sizeMd;
+
   return (
     <div
       className={styles.backdrop}
@@ -47,7 +58,7 @@ export function Modal({ isOpen, onClose, title, children, footer }: ModalProps) 
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div className={styles.modal}>
+      <div className={[styles.modal, sizeClass].filter(Boolean).join(" ")}>
         <div className={styles.header}>
           <h4 id="modal-title" className={styles.title}>
             {title}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   CandlestickSeries,
@@ -8,6 +8,7 @@ import {
   HistogramSeries,
   type IChartApi,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
   type SeriesMarker,
   type Time,
 } from "lightweight-charts";
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import { Badge } from "../../../components/ui/Badge.js";
 import { Button } from "../../../components/ui/Button.js";
+import { prepareCandlestickPreviewData } from "../../../components/charts/candlestickPreviewUtils.js";
 import { learningApi } from "../api/learningApi.js";
 import { MarkdownRenderer } from "./MarkdownRenderer.js";
 import type {
@@ -47,6 +49,7 @@ export function ScenarioChart({
   const chartInstanceRef = useRef<IChartApi | null>(null);
   const candlestickSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
+  const markersPluginRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
 
   const { data: scenario, isLoading, isError, error } = useQuery({
     queryKey: ["learning", "scenario", lessonId, scenarioId],
@@ -54,8 +57,12 @@ export function ScenarioChart({
     staleTime: 5 * 60 * 1000,
   });
 
-  const allCandles = useMemo(() => scenario?.candles ?? [], [scenario?.candles]);
-  const totalCandles = allCandles.length;
+  const prepared = useMemo(
+    () => prepareCandlestickPreviewData(scenario?.candles ?? []),
+    [scenario?.candles],
+  );
+  const validCandles = prepared.validCandles;
+  const totalCandles = validCandles.length;
 
   const initialCount = Math.min(
     config?.initialCandlesVisible ??
@@ -65,7 +72,11 @@ export function ScenarioChart({
   );
 
   const [userVisibleCount, setUserVisibleCount] = useState<number | null>(null);
-  const visibleCount = userVisibleCount !== null ? userVisibleCount : initialCount;
+  const [chartError, setChartError] = useState<string | null>(null);
+  const visibleCount = Math.min(
+    userVisibleCount !== null ? userVisibleCount : initialCount,
+    totalCandles || 1,
+  );
 
   const showVolume =
     config?.showVolume ?? scenario?.interaction.showVolume ?? false;
@@ -83,12 +94,74 @@ export function ScenarioChart({
     (a) => a.candleIndex === visibleCount - 1,
   );
 
-  // Initialize and update chart
+  const applySeriesData = useCallback(() => {
+    const chart = chartInstanceRef.current;
+    const candlestickSeries = candlestickSeriesRef.current;
+    if (!chart || !candlestickSeries || validCandles.length === 0) return;
+
+    const slice = validCandles.slice(0, visibleCount);
+    const candleData = slice.map((c) => ({
+      time: c.timeSec as Time,
+      open: c.open,
+      high: c.high,
+      low: c.low,
+      close: c.close,
+    }));
+
+    candlestickSeries.setData(candleData);
+
+    if (volumeSeriesRef.current) {
+      volumeSeriesRef.current.setData(
+        slice.map((c) => ({
+          time: c.timeSec as Time,
+          value: c.volume,
+          color:
+            c.close >= c.open
+              ? "rgba(0, 179, 134, 0.35)"
+              : "rgba(235, 75, 60, 0.35)",
+        })),
+      );
+    }
+
+    const visibleAnnotations = annotations.filter(
+      (a) => a.candleIndex < visibleCount,
+    );
+    const markers: SeriesMarker<Time>[] = visibleAnnotations.map((a) => {
+      const targetCandle = candleData[a.candleIndex];
+      const time = targetCandle ? targetCandle.time : candleData[0]!.time;
+      const color = getAnnotationColor(a.type);
+      const position = a.type === "BUY_SIGNAL" ? "belowBar" : "aboveBar";
+      const shape =
+        a.type === "BUY_SIGNAL"
+          ? "arrowUp"
+          : a.type === "SELL_SIGNAL"
+          ? "arrowDown"
+          : "circle";
+
+      return {
+        time,
+        position,
+        color,
+        shape,
+        text: a.text,
+      };
+    });
+
+    if (markersPluginRef.current) {
+      markersPluginRef.current.setMarkers(markers);
+    } else if (markers.length > 0) {
+      markersPluginRef.current = createSeriesMarkers(candlestickSeries, markers);
+    }
+
+    chart.timeScale().fitContent();
+  }, [annotations, validCandles, visibleCount]);
+
+  // Initialize chart once container has non-zero dimensions
   useEffect(() => {
     const container = chartContainerRef.current;
     if (!container || totalCandles === 0) return;
 
-    // Check if 2D canvas context is supported in this environment
+    // Gracefully skip canvas chart creation in JSDOM environments without 2D context
     try {
       const testCanvas = document.createElement("canvas");
       const has2D = Boolean(testCanvas.getContext && testCanvas.getContext("2d"));
@@ -97,166 +170,175 @@ export function ScenarioChart({
       return;
     }
 
-    try {
-      const isDarkMode =
-        document.documentElement.getAttribute("data-theme") === "dark";
+    let cancelled = false;
+    let resizeObserver: ResizeObserver | null = null;
 
-      const chart = createChart(container, {
-        width: container.clientWidth || 600,
-        height: 380,
-        layout: {
-          background: {
-            type: ColorType.Solid,
-            color: isDarkMode ? "#12141a" : "#ffffff",
+    const initChart = (width: number, height: number) => {
+      if (chartInstanceRef.current || width <= 0) return;
+
+      let chart: IChartApi | null = null;
+      try {
+        const isDarkMode =
+          document.documentElement.getAttribute("data-theme") === "dark";
+
+        chart = createChart(container, {
+          width,
+          height: height > 0 ? height : 380,
+          layout: {
+            background: {
+              type: ColorType.Solid,
+              color: isDarkMode ? "#12141a" : "#ffffff",
+            },
+            textColor: isDarkMode ? "#9a9da8" : "#555b6d",
+            fontFamily:
+              "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           },
-          textColor: isDarkMode ? "#9a9da8" : "#555b6d",
-          fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        },
-        grid: {
-          vertLines: {
-            color: isDarkMode ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.05)",
+          grid: {
+            vertLines: {
+              color: isDarkMode
+                ? "rgba(255, 255, 255, 0.05)"
+                : "rgba(0, 0, 0, 0.05)",
+            },
+            horzLines: {
+              color: isDarkMode
+                ? "rgba(255, 255, 255, 0.05)"
+                : "rgba(0, 0, 0, 0.05)",
+            },
           },
-          horzLines: {
-            color: isDarkMode ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.05)",
+          timeScale: {
+            borderColor: isDarkMode
+              ? "rgba(255, 255, 255, 0.1)"
+              : "rgba(0, 0, 0, 0.1)",
+            timeVisible: true,
+            secondsVisible: false,
           },
-        },
-        timeScale: {
-          borderColor: isDarkMode ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.1)",
-          timeVisible: true,
-          secondsVisible: false,
-        },
-        rightPriceScale: {
-          borderColor: isDarkMode ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.1)",
-        },
-      });
-
-      chartInstanceRef.current = chart;
-
-      // Add Candlestick Series
-      const candlestickSeries = chart.addSeries(CandlestickSeries, {
-        upColor: "#00B386",
-        downColor: "#EB4B3C",
-        borderVisible: false,
-        wickUpColor: "#00B386",
-        wickDownColor: "#EB4B3C",
-      });
-      candlestickSeriesRef.current = candlestickSeries;
-
-      // Add Volume Series if enabled
-      let volumeSeries: ISeriesApi<"Histogram"> | null = null;
-      if (showVolume) {
-        volumeSeries = chart.addSeries(HistogramSeries, {
-          priceFormat: { type: "volume" },
-          priceScaleId: "",
-        });
-        volumeSeries.priceScale().applyOptions({
-          scaleMargins: {
-            top: 0.8,
-            bottom: 0,
+          rightPriceScale: {
+            borderColor: isDarkMode
+              ? "rgba(255, 255, 255, 0.1)"
+              : "rgba(0, 0, 0, 0.1)",
           },
         });
-        volumeSeriesRef.current = volumeSeries;
-      }
 
-      // Responsive resize handling
-      const handleResize = () => {
-        if (container && chart) {
-          chart.applyOptions({ width: container.clientWidth });
+        const candlestickSeries = chart.addSeries(CandlestickSeries, {
+          upColor: "#00B386",
+          downColor: "#EB4B3C",
+          borderVisible: false,
+          wickUpColor: "#00B386",
+          wickDownColor: "#EB4B3C",
+        });
+
+        let volumeSeries: ISeriesApi<"Histogram"> | null = null;
+        if (showVolume) {
+          volumeSeries = chart.addSeries(HistogramSeries, {
+            priceFormat: { type: "volume" },
+            priceScaleId: "",
+          });
+          volumeSeries.priceScale().applyOptions({
+            scaleMargins: {
+              top: 0.8,
+              bottom: 0,
+            },
+          });
         }
-      };
 
-      const resizeObserver = new ResizeObserver(handleResize);
-      resizeObserver.observe(container);
+        chartInstanceRef.current = chart;
+        candlestickSeriesRef.current = candlestickSeries;
+        volumeSeriesRef.current = volumeSeries;
+        markersPluginRef.current = createSeriesMarkers(candlestickSeries, []);
 
-      return () => {
-        resizeObserver.disconnect();
-        chart.remove();
+        applySeriesData();
+        queueMicrotask(() => {
+          if (!cancelled) setChartError(null);
+        });
+      } catch (err) {
+        if (chart) {
+          try {
+            chart.remove();
+          } catch {
+            // Ignore cleanup errors after failed init
+          }
+        }
         chartInstanceRef.current = null;
         candlestickSeriesRef.current = null;
         volumeSeriesRef.current = null;
-      };
-    } catch {
-      // Gracefully handle environments (like JSDOM unit tests) without full canvas support
+        markersPluginRef.current = null;
+        const message =
+          err instanceof Error
+            ? `Failed to render scenario chart: ${err.message}`
+            : "Failed to render scenario chart.";
+        queueMicrotask(() => {
+          if (!cancelled) setChartError(message);
+        });
+      }
+    };
+
+    const handleResize = () => {
+      const el = chartContainerRef.current;
+      if (!el) return;
+      const w = el.clientWidth;
+      const h = el.clientHeight || 380;
+      if (!chartInstanceRef.current) {
+        if (w > 0) {
+          initChart(w, h);
+        }
+        return;
+      }
+      if (w > 0) {
+        chartInstanceRef.current.applyOptions({ width: w, height: h });
+        chartInstanceRef.current.timeScale().fitContent();
+      }
+    };
+
+    if (container.clientWidth > 0) {
+      initChart(container.clientWidth, container.clientHeight || 380);
     }
+
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        handleResize();
+      });
+      resizeObserver.observe(container);
+    }
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", handleResize);
+      resizeObserver?.disconnect();
+      if (chartInstanceRef.current) {
+        chartInstanceRef.current.remove();
+      }
+      chartInstanceRef.current = null;
+      candlestickSeriesRef.current = null;
+      volumeSeriesRef.current = null;
+      markersPluginRef.current = null;
+    };
+    // applySeriesData is invoked on init; subsequent updates run in the data effect below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totalCandles, showVolume]);
 
-  // Update data slice whenever visibleCount changes
+  // Update data slice whenever visibleCount, validCandles, or annotations change
   useEffect(() => {
-    const candlestickSeries = candlestickSeriesRef.current;
-    if (!candlestickSeries || allCandles.length === 0) return;
-
+    if (!chartInstanceRef.current || !candlestickSeriesRef.current) return;
+    let cancelled = false;
     try {
-      const slice = allCandles.slice(0, visibleCount);
-      let lastTime = 0;
-
-      const candleData = slice.map((c, i) => {
-        let t = Math.floor(new Date(c.timestamp).getTime() / 1000);
-        if (isNaN(t) || t <= lastTime) {
-          t = (lastTime || 1700000000) + (i + 1) * 60;
-        }
-        lastTime = t;
-
-        return {
-          time: t as Time,
-          open: Number(c.open),
-          high: Number(c.high),
-          low: Number(c.low),
-          close: Number(c.close),
-        };
+      applySeriesData();
+      queueMicrotask(() => {
+        if (!cancelled) setChartError(null);
       });
-
-      candlestickSeries.setData(candleData);
-
-      // Volume slice
-      if (volumeSeriesRef.current) {
-        const volumeData = slice.map((c, i) => {
-          const t = candleData[i].time;
-          const isUp = Number(c.close) >= Number(c.open);
-          return {
-            time: t,
-            value: Number(c.volume ?? 0),
-            color: isUp ? "rgba(0, 179, 134, 0.35)" : "rgba(235, 75, 60, 0.35)",
-          };
-        });
-        volumeSeriesRef.current.setData(volumeData);
-      }
-
-      // Markers for visible annotations
-      const visibleAnnotations = annotations.filter(
-        (a) => a.candleIndex < visibleCount,
-      );
-
-      const markers: SeriesMarker<Time>[] = visibleAnnotations.map((a) => {
-        const targetCandle = candleData[a.candleIndex];
-        const time = targetCandle ? targetCandle.time : candleData[0].time;
-        const color = getAnnotationColor(a.type);
-        const position = a.type === "BUY_SIGNAL" ? "belowBar" : "aboveBar";
-        const shape =
-          a.type === "BUY_SIGNAL"
-            ? "arrowUp"
-            : a.type === "SELL_SIGNAL"
-            ? "arrowDown"
-            : "circle";
-
-        return {
-          time,
-          position,
-          color,
-          shape,
-          text: a.text,
-        };
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? `Failed to update scenario chart: ${err.message}`
+          : "Failed to update scenario chart.";
+      queueMicrotask(() => {
+        if (!cancelled) setChartError(message);
       });
-
-      if (markers.length > 0) {
-        createSeriesMarkers(candlestickSeries, markers);
-      }
-
-      // Fit chart view
-      chartInstanceRef.current?.timeScale().fitContent();
-    } catch {
-      // Ignore data-setting errors in headless environments
     }
-  }, [allCandles, visibleCount, annotations]);
+    return () => {
+      cancelled = true;
+    };
+  }, [applySeriesData]);
 
   if (isLoading) {
     return (
@@ -316,9 +398,30 @@ export function ScenarioChart({
         </div>
       )}
 
-      <div className={styles.chartContainer} ref={chartContainerRef}>
-        <div className={styles.chartCanvas} />
-      </div>
+      {prepared.issues.length > 0 && (
+        <div className={styles.validationNotice} role="alert">
+          <strong>Scenario data notice:</strong> {prepared.issues.join(" ")}
+        </div>
+      )}
+
+      {chartError ? (
+        <div className={styles.errorContainer} role="alert">
+          <AlertCircle size={28} />
+          <span className={styles.errorTitle}>Chart rendering error</span>
+          <p>{chartError}</p>
+        </div>
+      ) : totalCandles === 0 ? (
+        <div className={styles.errorContainer} role="status">
+          <BarChart2 size={28} />
+          <p>No valid candles available for this scenario.</p>
+        </div>
+      ) : (
+        <div
+          className={styles.chartContainer}
+          ref={chartContainerRef}
+          data-testid="scenario-chart-container"
+        />
+      )}
 
       {latestAnnotation && (
         <div className={styles.annotationCallout}>
@@ -330,7 +433,7 @@ export function ScenarioChart({
         </div>
       )}
 
-      {isInteractive && (
+      {isInteractive && totalCandles > 0 && (
         <div className={styles.controlsBar}>
           <div className={styles.candleCounter}>
             <BarChart2 size={16} />
