@@ -202,7 +202,7 @@ export function GlobalSearch({ open, onClose }) {
         aria-modal="true"
         aria-label="Search stocks and indices"
         onKeyDown={onKeyDown}
-        className="absolute inset-0 flex flex-col border-default bg-elevated shadow-popover md:inset-x-auto md:left-1/2 md:top-10 md:h-auto md:max-h-[70vh] md:w-[600px] md:-translate-x-1/2 md:rounded-lg md:border lg:w-[680px]"
+        className="absolute inset-x-3 top-20 flex max-h-[calc(100vh-6rem)] flex-col rounded-lg border border-default bg-elevated shadow-popover md:inset-x-auto md:left-1/2 md:top-20 md:h-auto md:max-h-[70vh] md:w-[600px] md:-translate-x-1/2 lg:w-[680px]"
       >
         <div className="flex h-14 shrink-0 items-center gap-3 border-b border-divider px-4 md:h-[56px]">
           <input
