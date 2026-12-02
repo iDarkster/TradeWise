@@ -35,6 +35,10 @@ enum UserRole {
   ADMIN
 }
 
+enum AuthProvider {
+  GOOGLE
+}
+
 enum AuthRateLimitIdentifierType {
   ACCOUNT
   EMAIL
@@ -112,7 +116,7 @@ enum QuizAttemptStatus {
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   email        String    @unique
-  passwordHash String
+  passwordHash String?
   role         UserRole  @default(USER)
   isActive     Boolean   @default(true)
   deletedAt    DateTime? @db.Timestamptz(6)
@@ -124,6 +128,7 @@ model User {
 
   profile Profile?
 
+  oauthAccounts     OAuthAccount[]
   authSessions      AuthSession[]
   securityAuditLogs SecurityAuditLog[] @relation("SecurityAuditLogUser")
 
@@ -161,6 +166,23 @@ model Profile {
   avatarUrl String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OAuthAccount {
+  id                String       @id @default(uuid()) @db.Uuid
+  userId            String       @db.Uuid
+  provider          AuthProvider
+  providerAccountId String
+  email             String?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+  @@index([userId])
 }
 
 model AuthSession {

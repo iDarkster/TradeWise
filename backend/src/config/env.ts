@@ -50,6 +50,7 @@ export interface AppConfig {
   /** IPs/CIDRs of reverse proxies whose forwarded headers may be trusted. */
   trustedProxies: string[];
   session: SessionConfig;
+  googleClientId: string | undefined;
 }
 
 export class ConfigurationError extends Error {
@@ -267,6 +268,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const corsOrigins = readOrigins(env, nodeEnv, problems);
 
   const port = readPort(env, problems);
+  const googleClientIdRaw = env.GOOGLE_CLIENT_ID?.trim();
+  const googleClientId =
+    googleClientIdRaw && googleClientIdRaw.length > 0 ? googleClientIdRaw : undefined;
 
   if (problems.length > 0) {
     throw new ConfigurationError(problems);
@@ -296,6 +300,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       ttlMs: SESSION_TTL_MS,
       activityRefreshMs: ACTIVITY_REFRESH_MS,
     },
+    googleClientId,
   };
 }
 

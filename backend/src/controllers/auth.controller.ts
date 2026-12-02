@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { getConfig } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import {
   login as loginService,
@@ -6,6 +7,14 @@ import {
   type LoginInput,
   type RegisterInput,
 } from "../services/auth.service.js";
+import {
+  authenticateWithGoogle,
+  completeGoogleSignup,
+  consumeGoogleNonceCookie,
+  GOOGLE_NONCE_COOKIE_NAME,
+  issueGoogleNonce,
+  linkGoogleAccount,
+} from "../services/googleAuth.service.js";
 import { getClientIp } from "../services/clientIp.service.js";
 import {
   deriveCsrfToken,
@@ -201,4 +210,123 @@ export function csrfToken(req: Request, res: Response): void {
   }
 
   sendSuccess(res, { csrfToken: deriveCsrfToken(auth.rawToken) });
+}
+
+function setGoogleNonceCookie(
+  res: Response,
+  value: string,
+  maxAgeMs: number,
+): void {
+  const config = getConfig();
+  res.cookie(GOOGLE_NONCE_COOKIE_NAME, value, {
+    httpOnly: true,
+    secure: config.cookie.secure,
+    sameSite: config.cookie.sameSite,
+    ...(config.cookie.domain ? { domain: config.cookie.domain } : {}),
+    path: config.cookie.path,
+    maxAge: maxAgeMs,
+  });
+}
+
+function clearGoogleNonceCookie(res: Response): void {
+  const config = getConfig();
+  res.clearCookie(GOOGLE_NONCE_COOKIE_NAME, {
+    httpOnly: true,
+    secure: config.cookie.secure,
+    sameSite: config.cookie.sameSite,
+    ...(config.cookie.domain ? { domain: config.cookie.domain } : {}),
+    path: config.cookie.path,
+  });
+}
+
+function readGoogleNonceCookie(req: Request): string | undefined {
+  const cookies = (req as Request & { cookies?: Record<string, string> }).cookies;
+  const val = cookies?.[GOOGLE_NONCE_COOKIE_NAME];
+  return typeof val === "string" && val.length > 0 ? val : undefined;
+}
+
+export function googleNonce(_req: Request, res: Response): void {
+  const { nonce, signedCookieValue, maxAgeMs } = issueGoogleNonce();
+  setGoogleNonceCookie(res, signedCookieValue, maxAgeMs);
+  sendSuccess(res, { nonce });
+}
+
+export async function googleAuth(req: Request, res: Response): Promise<void> {
+  const { idToken } = validatedBody<{ idToken: string }>(req);
+  const cookieVal = readGoogleNonceCookie(req);
+  clearGoogleNonceCookie(res);
+  const expectedNonce = consumeGoogleNonceCookie(cookieVal);
+
+  const result = await authenticateWithGoogle(
+    { idToken, expectedNonce },
+    {
+      ip: getClientIp(req),
+      userAgent: req.get("user-agent"),
+    },
+  );
+
+  if (result.status === "AUTHENTICATED") {
+    setSessionCookie(res, result.rawToken);
+    sendSuccess(res, {
+      status: "AUTHENTICATED",
+      user: result.user,
+      csrfToken: result.csrfToken,
+    });
+    return;
+  }
+
+  sendSuccess(res, {
+    status: "NEEDS_USERNAME",
+    signupToken: result.signupToken,
+    prefill: result.prefill,
+  });
+}
+
+export async function googleComplete(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const input = validatedBody<{
+    signupToken: string;
+    username: string;
+    fullName?: string;
+  }>(req);
+
+  const result = await completeGoogleSignup(input, {
+    ip: getClientIp(req),
+    userAgent: req.get("user-agent"),
+  });
+
+  setSessionCookie(res, result.rawToken);
+  sendSuccess(
+    res,
+    {
+      status: "AUTHENTICATED",
+      user: result.user,
+      csrfToken: result.csrfToken,
+    },
+    201,
+  );
+}
+
+export async function googleLink(req: Request, res: Response): Promise<void> {
+  const auth = req.auth;
+  if (!auth) {
+    res.status(401).end();
+    return;
+  }
+
+  const { idToken } = validatedBody<{ idToken: string }>(req);
+  const cookieVal = readGoogleNonceCookie(req);
+  clearGoogleNonceCookie(res);
+  const expectedNonce = consumeGoogleNonceCookie(cookieVal);
+
+  const linked = await linkGoogleAccount({
+    userId: auth.user.id,
+    sessionId: auth.session.id,
+    idToken,
+    expectedNonce,
+  });
+
+  sendSuccess(res, { linked });
 }

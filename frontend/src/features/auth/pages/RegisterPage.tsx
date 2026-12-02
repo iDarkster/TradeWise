@@ -8,6 +8,7 @@ import { Card } from "../../../components/ui/Card.js";
 import { registerSchema, type RegisterFormData } from "../schemas/authSchemas.js";
 import { zodResolver } from "../../../lib/validation/resolver.js";
 import { authApi } from "../api/authApi.js";
+import { GoogleAuthSection } from "../components/GoogleAuthSection.js";
 import { ApiError } from "../../../lib/api/errors.js";
 import styles from "./RegisterPage.module.css";
 
@@ -179,6 +180,12 @@ export function RegisterPage() {
             Create Account
           </Button>
         </form>
+
+        <GoogleAuthSection
+          mode="register"
+          onAuthenticated={() => navigate("/", { replace: true })}
+          onError={setServerError}
+        />
 
         <div className={styles.footerText}>
           Already have an account?{" "}

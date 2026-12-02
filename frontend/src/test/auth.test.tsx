@@ -532,4 +532,124 @@ describe("TradeWise M1 Frontend Integration", () => {
       expect(screen.getByText("Frontend Foundation Reconstructed")).toBeInTheDocument();
     });
   });
+
+  describe("Google Authentication UI", () => {
+    it("renders Continue with Google on LoginPage and RegisterPage", () => {
+      render(
+        <MemoryRouter>
+          <LoginPage />
+        </MemoryRouter>,
+      );
+      expect(
+        screen.getByRole("button", { name: /Continue with Google/i }),
+      ).toBeInTheDocument();
+
+      render(
+        <MemoryRouter>
+          <RegisterPage />
+        </MemoryRouter>,
+      );
+      expect(
+        screen.getAllByRole("button", { name: /Continue with Google/i }).length,
+      ).toBeGreaterThanOrEqual(2);
+    });
+
+    it("handles NEEDS_USERNAME prefill, username collision, and completes Google sign-up", async () => {
+      const user = userEvent.setup();
+      vi.stubEnv("VITE_GOOGLE_CLIENT_ID", "test-google-client-id");
+
+      let gisCallback: ((resp: { credential?: string }) => void) | null = null;
+      window.google = {
+        accounts: {
+          id: {
+            initialize: ({ callback }) => {
+              gisCallback = callback;
+            },
+            renderButton: (host) => {
+              const btn = document.createElement("button");
+              btn.textContent = "Google Mock Button";
+              host.appendChild(btn);
+            },
+          },
+        },
+      };
+
+      vi.spyOn(authApi, "getGoogleNonce").mockResolvedValue("mock-nonce-123");
+      vi.spyOn(authApi, "googleAuth").mockResolvedValue({
+        status: "NEEDS_USERNAME",
+        signupToken: "mock-signup-token",
+        prefill: {
+          email: "priya.sharma@example.com",
+          fullName: "Priya Sharma",
+        },
+      });
+      const completeSpy = vi
+        .spyOn(authApi, "completeGoogleSignup")
+        .mockRejectedValueOnce(
+          new ApiError(409, {
+            code: "CONFLICT",
+            message: "That username is already taken.",
+          }),
+        )
+        .mockResolvedValueOnce({
+          ...mockUser,
+          email: "priya.sharma@example.com",
+          username: "priya_trades",
+          fullName: "Priya Sharma",
+        });
+
+      render(
+        <MemoryRouter initialEntries={["/login"]}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/" element={<div>Dashboard Landing</div>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+
+      await waitFor(() => {
+        expect(gisCallback).not.toBeNull();
+      });
+
+      // Simulate Google Identity Services returning an ID token
+      gisCallback!({ credential: "fake-google-jwt-token" });
+
+      expect(
+        await screen.findByText(/Choose your TradeWise username/i),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText(/Verified Email/i)).toHaveValue(
+        "priya.sharma@example.com",
+      );
+      expect(screen.getByLabelText(/Full Name/i)).toHaveValue("Priya Sharma");
+
+      // Trigger username collision first
+      await user.type(screen.getByLabelText(/^Username/i), "taken_name");
+      await user.click(
+        screen.getByRole("button", { name: /Complete Sign Up/i }),
+      );
+
+      expect(
+        await screen.findByText("That username is already taken."),
+      ).toBeInTheDocument();
+
+      // Retry with available username
+      await user.clear(screen.getByLabelText(/^Username/i));
+      await user.type(screen.getByLabelText(/^Username/i), "priya_trades");
+      await user.click(
+        screen.getByRole("button", { name: /Complete Sign Up/i }),
+      );
+
+      await waitFor(() => {
+        expect(completeSpy).toHaveBeenCalledWith({
+          signupToken: "mock-signup-token",
+          username: "priya_trades",
+          fullName: "Priya Sharma",
+        });
+      });
+      expect(await screen.findByText("Dashboard Landing")).toBeInTheDocument();
+
+      delete window.google;
+      vi.unstubAllEnvs();
+    });
+  });
 });

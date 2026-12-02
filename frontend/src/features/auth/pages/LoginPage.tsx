@@ -7,6 +7,7 @@ import { Card } from "../../../components/ui/Card.js";
 import { loginSchema, type LoginFormData } from "../schemas/authSchemas.js";
 import { zodResolver } from "../../../lib/validation/resolver.js";
 import { authApi } from "../api/authApi.js";
+import { GoogleAuthSection } from "../components/GoogleAuthSection.js";
 import { ApiError } from "../../../lib/api/errors.js";
 import styles from "./LoginPage.module.css";
 
@@ -89,6 +90,20 @@ export function LoginPage() {
             Log In
           </Button>
         </form>
+
+        <GoogleAuthSection
+          mode="login"
+          onAuthenticated={(user) => {
+            const destination =
+              from && from !== "/"
+                ? from
+                : user.role === "ADMIN"
+                  ? "/admin/users"
+                  : "/";
+            navigate(destination, { replace: true });
+          }}
+          onError={setServerError}
+        />
 
         <div className={styles.footerText}>
           Don&apos;t have an account?{" "}

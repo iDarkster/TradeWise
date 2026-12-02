@@ -428,11 +428,11 @@ export async function login(
 
   let passwordMatches = false;
 
-  if (user) {
+  if (user && user.passwordHash !== null) {
     passwordMatches = await verifyPassword(user.passwordHash, input.password);
   } else {
     // Spend comparable time so the response time does not disclose whether
-    // the account exists.
+    // the account exists or uses passwordless Google sign-in.
     await verifyPassword(await getDummyPasswordHash(), input.password);
   }
 
@@ -511,8 +511,13 @@ export async function changePassword(input: ChangePasswordInput): Promise<void> 
     select: { id: true, passwordHash: true },
   });
 
-  if (!user) {
-    throw new UnauthorizedError();
+  if (!user || user.passwordHash === null) {
+    throw new UnauthorizedError(
+      user
+        ? "This account uses Google sign-in and does not have a password set."
+        : undefined,
+      ErrorCode.INVALID_CREDENTIALS,
+    );
   }
 
   const matches = await verifyPassword(user.passwordHash, input.currentPassword);

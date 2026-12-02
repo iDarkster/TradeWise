@@ -7,6 +7,21 @@ import type {
 } from "../../../types/auth.js";
 import type { LoginFormData, RegisterFormData } from "../schemas/authSchemas.js";
 
+export type GoogleAuthResponse =
+  | {
+      status: "AUTHENTICATED";
+      user: AccountView;
+      csrfToken: string;
+    }
+  | {
+      status: "NEEDS_USERNAME";
+      signupToken: string;
+      prefill: {
+        email: string;
+        fullName: string;
+      };
+    };
+
 export const authApi = {
   /**
    * Register a new user account.
@@ -91,5 +106,57 @@ export const authApi = {
    */
   async revokeSession(sessionId: string): Promise<void> {
     await apiClient.delete<void>(`/api/auth/sessions/${sessionId}`);
+  },
+
+  /**
+   * Request a server-issued single-use nonce for Google Identity Services.
+   */
+  async getGoogleNonce(): Promise<string> {
+    const result = await apiClient.get<{ nonce: string }>("/api/auth/google/nonce");
+    return result.nonce;
+  },
+
+  /**
+   * Verify a Google ID token on the backend.
+   * Logs in immediately for existing linked accounts, or returns NEEDS_USERNAME.
+   */
+  async googleAuth(idToken: string): Promise<GoogleAuthResponse> {
+    const result = await apiClient.post<GoogleAuthResponse>("/api/auth/google", {
+      idToken,
+    });
+    if (result.status === "AUTHENTICATED") {
+      setCsrfToken(result.csrfToken);
+      useAuthStore.getState().setAuth(result.user);
+    }
+    return result;
+  },
+
+  /**
+   * Complete Google sign-up by choosing a unique TradeWise username.
+   */
+  async completeGoogleSignup(data: {
+    signupToken: string;
+    username: string;
+    fullName?: string;
+  }): Promise<AccountView> {
+    const result = await apiClient.post<AuthSuccessPayload>(
+      "/api/auth/google/complete",
+      data,
+    );
+    setCsrfToken(result.csrfToken);
+    useAuthStore.getState().setAuth(result.user);
+    return result.user;
+  },
+
+  /**
+   * Explicitly link a Google account to the currently authenticated user.
+   */
+  async linkGoogleAccount(
+    idToken: string,
+  ): Promise<{ provider: "GOOGLE"; email: string }> {
+    const result = await apiClient.post<{
+      linked: { provider: "GOOGLE"; email: string };
+    }>("/api/auth/google/link", { idToken });
+    return result.linked;
   },
 };

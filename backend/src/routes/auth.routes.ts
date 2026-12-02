@@ -4,6 +4,7 @@ import { requireAuth, requireCsrf } from "../middleware/auth.js";
 import { validateBody, validateParams } from "../middleware/validate.js";
 import {
   emailValue,
+  optional,
   passwordValue,
   stringValue,
   usernameValue,
@@ -31,9 +32,41 @@ const loginShape = {
   password: stringValue({ min: 1, max: 128 }),
 };
 
+const googleAuthShape = {
+  idToken: stringValue({ min: 10, max: 8192, trim: true }),
+};
+
+const googleCompleteShape = {
+  signupToken: stringValue({ min: 10, max: 8192, trim: true }),
+  username: usernameValue(),
+  fullName: optional(stringValue({ min: 1, max: 100, trim: true })),
+};
+
 router.post("/register", validateBody(registerShape), authController.register);
 
 router.post("/login", validateBody(loginShape), authController.login);
+
+router.get("/google/nonce", authController.googleNonce);
+
+router.post(
+  "/google",
+  validateBody(googleAuthShape),
+  authController.googleAuth,
+);
+
+router.post(
+  "/google/complete",
+  validateBody(googleCompleteShape),
+  authController.googleComplete,
+);
+
+router.post(
+  "/google/link",
+  requireAuth,
+  requireCsrf,
+  validateBody(googleAuthShape),
+  authController.googleLink,
+);
 
 router.get("/csrf", requireAuth, authController.csrfToken);
 
