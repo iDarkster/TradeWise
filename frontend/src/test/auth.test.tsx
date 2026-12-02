@@ -435,6 +435,7 @@ describe("TradeWise M1 Frontend Integration", () => {
         </ThemeProvider>,
       );
 
+      expect(screen.getByRole("link", { name: /^Curriculum$/i })).toBeInTheDocument();
       expect(screen.getByRole("link", { name: /^Markets$/i })).toBeInTheDocument();
       expect(screen.queryByRole("link", { name: /^Dashboard$/i })).not.toBeInTheDocument();
       expect(screen.queryByRole("link", { name: /^Settings$/i })).not.toBeInTheDocument();
@@ -442,6 +443,21 @@ describe("TradeWise M1 Frontend Integration", () => {
 
       const brandLink = screen.getByRole("link", { name: /TradeWise/i });
       expect(brandLink).toHaveAttribute("href", "/explore");
+    });
+
+    it("hides Curriculum and Markets when logged out and shows only Log In and Sign Up", () => {
+      render(
+        <ThemeProvider>
+          <MemoryRouter>
+            <GlobalHeader />
+          </MemoryRouter>
+        </ThemeProvider>,
+      );
+
+      expect(screen.queryByRole("link", { name: /Curriculum/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /Markets/i })).not.toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Log In/i })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Sign Up/i })).toBeInTheDocument();
     });
 
     it("renders GlobalHeader for admin with Admin Portal and without Dashboard or Settings", () => {

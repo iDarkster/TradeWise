@@ -52,10 +52,9 @@ describe('TradeWise Frontend Foundation', () => {
   });
 
   describe('Application Shell & Theme Integration', () => {
-    it('renders the foundation bootstrap page with correct heading', async () => {
+    it('redirects unauthenticated root to the login screen with theme toggle', async () => {
       render(<App />);
-      expect(screen.getByText('Foundation Active')).toBeInTheDocument();
-      expect(screen.getByText('Frontend Foundation Reconstructed')).toBeInTheDocument();
+      expect(await screen.findByText('Welcome back')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Switch to/i })).toBeInTheDocument();
     });
 

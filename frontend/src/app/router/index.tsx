@@ -62,20 +62,6 @@ export const router = createBrowserRouter([
         index: true,
         element: <BootstrapPage />,
       },
-      // Public Learning Routes
-      {
-        path: "learning",
-        children: [
-          {
-            index: true,
-            element: <LearningCataloguePage />,
-          },
-          {
-            path: "modules/:idOrSlug",
-            element: <ModuleDetailPage />,
-          },
-        ],
-      },
       // Public-only authentication routes (redirect away if already logged in)
       {
         element: <PublicOnlyRoute />,
@@ -94,6 +80,19 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
+          {
+            path: "learning",
+            children: [
+              {
+                index: true,
+                element: <LearningCataloguePage />,
+              },
+              {
+                path: "modules/:idOrSlug",
+                element: <ModuleDetailPage />,
+              },
+            ],
+          },
           {
             path: "learning/lessons/:id",
             element: <LessonPage />,

@@ -46,30 +46,29 @@ export function GlobalHeader() {
         </Link>
 
         <nav className={styles.nav}>
-          {!isAdmin && (
-            <NavLink
-              to="/learning"
-              className={({ isActive }) =>
-                [styles.navLink, isActive ? styles.active : ""].filter(Boolean).join(" ")
-              }
-            >
-              Curriculum
-            </NavLink>
-          )}
-
           {isAuthenticated && (
             <>
               {!isAdmin && (
-                <NavLink
-                  to="/explore"
-                  className={({ isActive }) =>
-                    [styles.navLink, isActive || isMarketsArea ? styles.active : ""]
-                      .filter(Boolean)
-                      .join(" ")
-                  }
-                >
-                  Markets
-                </NavLink>
+                <>
+                  <NavLink
+                    to="/learning"
+                    className={({ isActive }) =>
+                      [styles.navLink, isActive ? styles.active : ""].filter(Boolean).join(" ")
+                    }
+                  >
+                    Curriculum
+                  </NavLink>
+                  <NavLink
+                    to="/explore"
+                    className={({ isActive }) =>
+                      [styles.navLink, isActive || isMarketsArea ? styles.active : ""]
+                        .filter(Boolean)
+                        .join(" ")
+                    }
+                  >
+                    Markets
+                  </NavLink>
+                </>
               )}
 
               {isAdmin && (
