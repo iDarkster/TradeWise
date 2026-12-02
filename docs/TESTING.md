@@ -196,24 +196,24 @@ The implementing agent for each module must replace the placeholder with a conci
 
 ### M4 — Market Data
 
-- **Implemented:** Pending.
-- **Verification actually run:** Pending.
-- **Known gaps / next dependency:** Provider choice and integration must be explicitly resolved during this module.
-- **Closing agent / date:** Pending.
+- **Implemented:** `trading` PostgreSQL schema (`instruments`, `market_quotes`, `price_history`, `market_sync_log`, `market_chart_cache`), Yahoo & fixture provider adapters, sync/seed/smoke scripts, scheduler jobs (`market-quotes`, `market-history`), REST `/api/market/*` and `/api/admin/trading-core/*` endpoints.
+- **Verification actually run:** Backend integration suites (`npm --workspace=backend test`, `npm --workspace=backend run db:check`, live Yahoo acceptance sync: 53/53 history, 52/53 quote ticks in market-hours run).
+- **Known gaps / next dependency:** Unofficial Yahoo feed is delayed/rate-limited at upstream discretion.
+- **Closing agent / date:** Integrated via M1–M5 pipeline, 2026-12-02.
 
 ### M5 — Market Visualization
 
-- **Implemented:** Pending.
-- **Verification actually run:** Pending.
-- **Known gaps / next dependency:** Pending.
-- **Closing agent / date:** Pending.
+- **Implemented:** Scoped `.tc-root` client workspace under `frontend/src/features/trading-core/` covering Explore, All Stocks, Stock/Index Detail (`Lightweight Charts`), Search modal, Watchlists CRUD, and saved views behind `GlobalHeader` Markets area.
+- **Verification actually run:** `npx --workspace=frontend tsc -b --force` (0 errors), `npx --workspace=frontend vitest run` (51 files / 323 tests pass), `npm --workspace=frontend run build` (797.81 kB main JS), Playwright + axe + pixelmatch acceptance on `tradewise_acceptance` (0 pixel regression in light login, 0 horizontal overflow in `.tc-root`).
+- **Known gaps / next dependency:** `DataTable` scroll wrapper triggers `scrollable-region-focusable` in axe (verbatim upstream component); full app dark/light responsive coverage verified in Playwright.
+- **Closing agent / date:** Integrated via M5 Stages 0–7, 2026-12-02.
 
 ### M6 — Paper Trading
 
-- **Implemented:** Service/database foundation exists in M0; authenticated API and full M4 integration remain.
-- **Verification actually run:** M0 order-execution PostgreSQL integration suite: 28/28 passed in the latest reported run.
-- **Known gaps / next dependency:** Portfolio/order REST APIs, API authorization/validation, M4 execution-price integration and account-closure workflow.
-- **Closing agent / date:** Pending final M6 completion.
+- **Implemented:** Integrated `wallet`, `charges`, `portfolio`, and `trading` backend routes/services (default `TRADING_CORE_MODULES=market,wallet,charges,portfolio,trading,watchlist`, `GET /api/trading-core/modules`, idempotent `ensureWallet` guard, `charges:seed`/`wallet:backfill`/`wallet:reconcile`/`trading:reconcile` scripts, scheduler jobs `trading-matching` 30s / `trading-expiry` 5m / `outbox-retention` daily 03:30 IST) and frontend pages (`/holdings`, `/portfolio/analysis`, `/positions`, `/orders`, `/wallet`, `/charges`, plus `BalanceChip` & `TradePanel`/`TradeColumn`).
+- **Verification actually run:** Full backend suite with `.env.test` (`62 files / 777 tests` pass), `npm --workspace=backend run typecheck`, `npm --workspace=backend run lint`, `npm --workspace=backend run build`, 5-run stability check, scratch acceptance journey (`register` -> `ensureWallet` -> market buy -> limit buy -> partial sell -> analysis -> limit cancel -> full close + CSV export -> golden charges), `wallet:reconcile` (12 wallets, 0 mismatches), `trading:reconcile` (19 orders, 14 trades, 5 holdings, 12 wallets, 0 mismatches), and `vite preview` smoke across all 11 routes.
+- **Known gaps / next dependency:** Price alerts, notifications UI, `/analytics` snapshots, and trading admin UI remain out of scope; `OrderDetailSheet` `<dl>` structure triggers `definition-list` in axe (verbatim upstream component).
+- **Closing agent / date:** Integrated via M5 Stages 0–7, 2026-12-02.
 
 ### M7 — Dashboard & Analytics
 

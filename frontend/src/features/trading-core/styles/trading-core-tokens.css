@@ -1,0 +1,46 @@
+/*
+ * trading-core token policy.
+ *
+ * OLD wins for names it already defines. This file only (a) aliases NEW's
+ * variable names to OLD's variables for the same concept and (b) adds the few
+ * NEW-only tokens the in-scope components actually use.
+ *
+ * New names are scoped to `.tc-root` so nothing leaks into OLD's pages.
+ * Aliases resolve against OLD's [data-theme] variables at use time.
+ */
+
+.tc-root {
+  /* NEW name -> OLD name (same concept). */
+  --color-btn-primary-bg: var(--color-brand-primary);
+  --color-text-on-avatar: var(--color-text-on-accent);
+  --color-btn-secondary-border: var(--color-border-hover);
+  --color-btn-tint-bg: var(--color-success-bg);
+  --color-btn-tint-text: var(--color-success-text);
+  --color-input-bg: var(--color-bg-surface);
+  --color-input-border: var(--color-border-default);
+
+  /* NEW-only token used by selected pills. */
+  --color-state-selected-pill: #eeeff2;
+
+  /* Chart series colours used by DonutChart (not defined in OLD themes.css). */
+  --color-chart-series-1: #5367ff;
+  --color-chart-series-2: #00b386;
+  --color-chart-series-3: #f5b829;
+  --color-chart-series-4: #8b5cf6;
+  --color-chart-series-5: #0ea5e9;
+  --color-chart-series-6: #f97316;
+  --color-chart-series-7: #64748b;
+  --color-chart-series-8: #ec4899;
+}
+
+[data-theme='dark'] .tc-root {
+  --color-state-selected-pill: #26282c;
+  --color-chart-series-1: #7b8aff;
+  --color-chart-series-2: #2fd3a5;
+  --color-chart-series-3: #f5c451;
+  --color-chart-series-4: #a78bfa;
+  --color-chart-series-5: #38bdf8;
+  --color-chart-series-6: #fb923c;
+  --color-chart-series-7: #94a3b8;
+  --color-chart-series-8: #f472b6;
+}

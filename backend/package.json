@@ -15,7 +15,20 @@
     "rate-limits:cleanup": "tsx src/scripts/cleanupRateLimits.ts",
     "seed:dev": "tsx src/scripts/seedDevAccounts.ts",
     "db:seed": "tsx src/scripts/seedDevAccounts.ts",
-    "ratelimit:clear:dev": "tsx src/scripts/clearRateLimits.ts"
+    "db:trading:migrate": "tsx src/scripts/tradingMigrate.ts up",
+    "db:trading:down": "tsx src/scripts/tradingMigrate.ts down",
+    "db:trading:status": "tsx src/scripts/tradingMigrate.ts status",
+    "db:migrate:all": "prisma migrate deploy --config prisma7.config.ts && npm run db:trading:migrate",
+    "db:reset:all": "tsx src/scripts/dbResetAll.ts",
+    "db:check": "tsx src/scripts/dbCheck.ts",
+    "ratelimit:clear:dev": "tsx src/scripts/clearRateLimits.ts",
+    "market:seed": "tsx src/scripts/marketSeed.ts",
+    "market:sync": "tsx src/scripts/marketSync.ts",
+    "market:smoke": "tsx src/scripts/marketSmoke.ts",
+    "charges:seed": "tsx src/scripts/chargesSeed.ts",
+    "wallet:backfill": "tsx src/scripts/walletBackfill.ts",
+    "wallet:reconcile": "tsx src/scripts/walletReconcile.ts",
+    "trading:reconcile": "tsx src/scripts/tradingReconcile.ts"
   },
   "prisma": {
     "seed": "tsx src/scripts/seedDevAccounts.ts"
@@ -30,9 +43,14 @@
     "@prisma/client": "^7.10.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
+    "decimal.js": "^10.6.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "express-rate-limit": "^8.7.5",
+    "node-cron": "^4.6.0",
+    "pg": "^8.23.1",
+    "yahoo-finance2": "^4.0.6",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -43,6 +61,7 @@
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "eslint": "^10.14.0",
+    "node-pg-migrate": "^7.9.1",
     "prisma": "^7.10.1",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",

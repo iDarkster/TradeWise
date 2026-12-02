@@ -448,3 +448,92 @@ These are not settled by the decisions above and must not be guessed:
 |---|---|---|
 | 2026-11-14 | Register reconciled with the implemented Module 00 database/services snapshot | Previous status and open-question sections were stale; reflect actual schema, five migrations, services and 28-test evidence |
 | 2026-11-14 | Module 1 decisions recorded and the open-question list renumbered | Module 1 introduced session, CSRF, rate-limit, audit and administrator rules, and narrowed the remaining account-closure question |
+
+---
+
+## Amendments — trading-core integration
+
+**Recorded:** 2026-12-01 · **Status:** Approved for the trading-core path
+
+These amendments add to, and where stated supersede, earlier decisions for the
+trading modules being integrated from the separate trading build. Nothing above
+is rewritten: the original wording and reasoning stay in place so the history
+of each decision remains readable.
+
+### A1. Simulated brokerage charges are allowed (supersedes part of §11)
+
+§11 states "No brokerage charges/fees in MVP" and §1 says fees/brokerage are
+excluded from MVP calculations. For the trading-core path this is superseded:
+the trading engine applies **simulated** charges from a versioned,
+admin-editable schedule (`trading.charge_schedules` / `trading.charge_rules`),
+and every executed trade stores the full breakdown it used. Charges remain
+simulated virtual money; no real brokerage is involved, and no P&L may imply
+otherwise outside that breakdown.
+
+### A2. Delivery-only scope; INTRADAY is not supported
+
+§11 lists `DELIVERY` **and** `INTRADAY`. The integrated trading engine
+implements `EQUITY_DELIVERY` only: there is no intraday session, square-off or
+margin behaviour. `INTRADAY` is therefore out of scope until a decision defines
+its lifecycle (§20 item 4 already asks for exactly that). This narrows §11 for
+the trading-core path; it does not delete the earlier intent.
+
+### A3. Positions are persisted lifecycle records (refines §11)
+
+§11 states "`Position` is a calculated view, not a separate persisted entity in
+the current MVP model". The trading engine keeps `trading.positions` as
+persisted **buy-to-sell lifecycle records**: one open position per user and
+instrument, frozen once closed, carrying realized P&L net of charges. Current
+holdings remain the calculated balance (`trading.holdings` plus the append-only
+`trading.holding_transactions` ledger). The refined rule for the trading-core
+path is therefore: holdings are the balance, positions are the round-trip
+history.
+
+### A4. M0 trading models are deprecated in favour of the `trading` schema
+
+`Order`, `Trade`, `Holding`, `Portfolio` and `PortfolioLedgerEntry` from M0 are
+deprecated for new work. The API-facing trading model is
+`trading.orders` / `trading.trades` / `trading.holdings` /
+`trading.holding_transactions` / `trading.positions`, which is wallet-based
+rather than portfolio-based. The M0 **tables and services are left in place
+untouched** in this phase (§4 and §5 continue to describe them accurately);
+removing them is a separate, later decision. No new code writes to them.
+
+### A5. A dedicated `trading` schema, owned by a second migrator
+
+The trading objects are created by `node-pg-migrate` in a PostgreSQL schema
+named `trading`, with its own `trading.trading_migrations` history. Prisma
+continues to own `public` and does not model, migrate or introspect the trading
+schema. Reason: the module depends on triggers, partial unique indexes,
+generated columns and `CHECK` constraints that Prisma's schema language cannot
+express, and a single migration history cannot preserve them faithfully.
+Operational detail, hazards and contributor rules:
+[`docs/trading-core/DATABASE.md`](./trading-core/DATABASE.md).
+
+Identity is unchanged: every trading user reference is a foreign key to
+`public."User"(id)` with the original `ON DELETE` behaviour. §6 and §17 still
+apply, and no `users` table (or substitute view) is introduced.
+
+### A6. Wallets are created lazily, with a one-off backfill
+
+A wallet (`trading.wallets`) is created on first use by the wallet service, not
+inside the registration transaction. Existing accounts are covered by the
+wallet backfill in the trading migrations plus the `wallet:backfill` command,
+which is idempotent and seeds the balance from
+`platform_settings.initial_virtual_balance`. The registration hook is
+deliberately **not** added in this phase: a wallet failure must not be able to
+roll back an account creation, and a user without a wallet is not a broken
+account (§20 item 6 still owns the funding policy).
+
+### A7. The trading outbox is kept without a consumer
+
+`trading.outbox_events` is written inside the trading transaction and currently
+allows only `ORDER_PLACED`, `ORDER_EXECUTED`, `ORDER_REJECTED` and
+`ORDER_CANCELLED`. No consumer exists yet; the notifications module will claim
+events with `FOR UPDATE SKIP LOCKED`, set `processed_at`, and extend the
+`event_type` CHECK in its own migration. Notifications, price alerts and
+announcements are out of scope for this integration phase.
+
+### A8. Legacy NEW snapshot quarantined in `legacy_new_snapshot`
+
+The legacy NEW snapshot that existed in `public` from an earlier experiment was quarantined in schema `legacy_new_snapshot`; not dropped. See [`docs/trading-core/DATABASE.md`](./trading-core/DATABASE.md) §15.

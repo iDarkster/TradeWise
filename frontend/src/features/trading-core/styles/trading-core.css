@@ -1,0 +1,57 @@
+/*
+ * trading-core scoped Tailwind entry. Imported ONLY from MarketLayout, never
+ * from OLD's main entry. No `@tailwind base`: preflight is disabled and a
+ * scoped mini-reset lives in trading-core-base.css.
+ */
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .tc-root .flash-up,
+  .tc-root .flash-down {
+    border-radius: 6px;
+    transition: background-color 300ms ease;
+  }
+
+  .tc-root .flash-up {
+    background-color: var(--color-success-bg);
+  }
+
+  .tc-root .flash-down {
+    background-color: var(--color-danger-bg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tc-root .flash-up,
+    .tc-root .flash-down {
+      background-color: transparent;
+      transition: none;
+    }
+  }
+
+  .tc-root .skeleton {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-bg-surface-2) 0%,
+      var(--color-divider) 50%,
+      var(--color-bg-surface-2) 100%
+    );
+    background-size: 200% 100%;
+    animation: tc-shimmer 1.2s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tc-root .skeleton {
+      animation: none;
+    }
+  }
+}
+
+@keyframes tc-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

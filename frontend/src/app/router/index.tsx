@@ -1,4 +1,6 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
+
 import { AppShell } from "../../components/navigation/AppShell.js";
 import {
   ProtectedRoute,
@@ -30,6 +32,26 @@ import { QuizAttemptPage } from "../../features/quizzes/pages/QuizAttemptPage.js
 import { QuizResultsPage } from "../../features/quizzes/pages/QuizResultsPage.js";
 import { QuizHistoryPage } from "../../features/quizzes/pages/QuizHistoryPage.js";
 import { NotFoundView } from "../../components/feedback/NotFoundView.js";
+
+// trading-core market pages are split into their own lazy chunks.
+const MarketLayout = lazy(() => import("../../features/trading-core/MarketLayout.jsx"));
+const ExplorePage = lazy(() => import("../../features/trading-core/pages/Explore.jsx"));
+const StocksPage = lazy(() => import("../../features/trading-core/pages/Stocks.jsx"));
+const InstrumentPage = lazy(() => import("../../features/trading-core/pages/Instrument.jsx"));
+const IndexDetailPage = lazy(() => import("../../features/trading-core/pages/IndexDetail.jsx"));
+const HoldingsPage = lazy(() => import("../../features/trading-core/pages/Holdings.jsx"));
+const PortfolioAnalysisPage = lazy(
+  () => import("../../features/trading-core/pages/PortfolioAnalysis.jsx"),
+);
+const PositionsPage = lazy(() => import("../../features/trading-core/pages/Positions.jsx"));
+const OrdersPage = lazy(() => import("../../features/trading-core/pages/Orders.jsx"));
+const WatchlistPage = lazy(() => import("../../features/trading-core/pages/Watchlist.jsx"));
+const WalletPage = lazy(() => import("../../features/trading-core/pages/Wallet.jsx"));
+const ChargesPage = lazy(() => import("../../features/trading-core/pages/Charges.jsx"));
+
+function LazyPage({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={<div aria-busy="true" style={{ minHeight: 240 }} />}>{children}</Suspense>;
+}
 
 export const router = createBrowserRouter([
   {
@@ -87,6 +109,103 @@ export const router = createBrowserRouter([
           {
             path: "learning/quizzes/:quizId/history",
             element: <QuizHistoryPage />,
+          },
+          {
+            element: (
+              <Suspense fallback={<div aria-busy="true" style={{ minHeight: 240 }} />}>
+                <MarketLayout />
+              </Suspense>
+            ),
+            children: [
+              {
+                path: "explore",
+                element: (
+                  <LazyPage>
+                    <ExplorePage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "stocks",
+                element: (
+                  <LazyPage>
+                    <StocksPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "stocks/:exchange/:symbol",
+                element: (
+                  <LazyPage>
+                    <InstrumentPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "indices/:symbol",
+                element: (
+                  <LazyPage>
+                    <IndexDetailPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "holdings",
+                element: (
+                  <LazyPage>
+                    <HoldingsPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "portfolio/analysis",
+                element: (
+                  <LazyPage>
+                    <PortfolioAnalysisPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "positions",
+                element: (
+                  <LazyPage>
+                    <PositionsPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "orders",
+                element: (
+                  <LazyPage>
+                    <OrdersPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "watchlist",
+                element: (
+                  <LazyPage>
+                    <WatchlistPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "wallet",
+                element: (
+                  <LazyPage>
+                    <WalletPage />
+                  </LazyPage>
+                ),
+              },
+              {
+                path: "charges",
+                element: (
+                  <LazyPage>
+                    <ChargesPage />
+                  </LazyPage>
+                ),
+              },
+            ],
           },
           {
             path: "settings",

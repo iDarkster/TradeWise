@@ -17,6 +17,12 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
 
+    // The trading-core module is ported JavaScript (JSDoc only) behind a
+    // TypeScript facade. It is compiled and emitted, but not type-checked here;
+    // its own tests and the database constraints are its safety net.
+    "allowJs": true,
+    "checkJs": false,
+
     "sourceMap": true
   },
   "include": ["src/**/*.ts"],
