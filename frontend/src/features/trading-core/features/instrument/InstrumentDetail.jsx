@@ -3,7 +3,9 @@ import { MARKET_DATA_NOTICE } from '../../config/market.js';
 import { AboutCard } from './AboutCard.jsx';
 import { InstrumentHeader } from './InstrumentHeader.jsx';
 import { KeyStatsCard } from './KeyStatsCard.jsx';
+import { TradeColumn } from '../trading/TradeColumn.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
+import { useModules } from '../../hooks/useModules.js';
 
 // Explore must not download the charting library.
 const PriceChart = lazy(() =>
@@ -27,6 +29,7 @@ function ChartFallback() {
  * profile and the virtual-trading slot.
  */
 export function InstrumentDetail({ instrument, status, error, onRetry, isIndex = false }) {
+  const { hasModule } = useModules();
   const ready = status === 'ready' && instrument;
   const quote = instrument?.quote ?? null;
   const stats = instrument?.stats ?? null;
@@ -59,6 +62,8 @@ export function InstrumentDetail({ instrument, status, error, onRetry, isIndex =
 
       {ready ? (
         <aside className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-[88px] lg:self-start">
+          {!isIndex && hasModule('trading') ? <TradeColumn instrument={instrument} /> : null}
+
           <KeyStatsCard instrument={instrument} quote={quote} stats={stats} isIndex={isIndex} />
 
           {!isIndex ? (

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MarketRightColumnSlot } from '../components/market/MarketRightColumnSlot.jsx';
+import { InvestmentsSummaryCard } from '../components/market/InvestmentsSummaryCard.jsx';
 import { MarketStatusCard } from '../components/market/MarketStatusCard.jsx';
+import { ProductsToolsList } from '../components/market/ProductsToolsList.jsx';
 import { MoversTable } from '../components/market/MoversTable.jsx';
 import { SectorTable } from '../components/market/SectorTable.jsx';
 import { StockCard } from '../components/market/StockCard.jsx';
@@ -213,8 +214,9 @@ export default function Explore() {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,681px)_327px] lg:gap-7">
       <aside className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-[88px] lg:self-start">
+        <InvestmentsSummaryCard />
+        <ProductsToolsList />
         <MarketStatusCard />
-        <MarketRightColumnSlot />
       </aside>
 
       <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1 lg:space-y-12">
