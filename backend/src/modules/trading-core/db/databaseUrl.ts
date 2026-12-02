@@ -33,9 +33,9 @@ export function sanitizeDatabaseUrl(raw: string): string {
   return url.toString();
 }
 
-/** The project's single database URL variable; never logged or echoed. */
+/** The project's single database URL variable (preferring DIRECT_URL for migrations); never logged or echoed. */
 export function requireDatabaseUrl(): string {
-  const raw = process.env.DATABASE_URL;
+  const raw = process.env.DIRECT_URL?.trim() || process.env.DATABASE_URL;
   if (raw === undefined || raw.trim() === "") {
     throw new Error("DATABASE_URL is not set (see .env.example)");
   }

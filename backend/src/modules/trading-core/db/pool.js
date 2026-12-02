@@ -27,8 +27,16 @@ pg.types.setTypeParser(1082, (value) => value);
  * docs/trading-core/SERVER.md.
  */
 function createPool() {
+  const rawUrl = getDatabaseUrl();
+  // PgBouncer transaction poolers (e.g. Neon `-pooler`) reject startup
+  // `options: -c search_path=...`; use DIRECT_URL when available for the raw pool.
+  const connectionString =
+    rawUrl.includes('-pooler.') && process.env.DIRECT_URL?.trim()
+      ? process.env.DIRECT_URL.trim()
+      : rawUrl;
+
   const instance = new Pool({
-    connectionString: getDatabaseUrl(),
+    connectionString,
     max: env.TRADING_DB_POOL_MAX,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
