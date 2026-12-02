@@ -10,6 +10,7 @@ export async function searchInstruments({ q, type, limit }) {
     name: row.name ?? row.symbol,
     instrumentType: row.instrument_type,
     sector: row.sector,
+    logoUrl: row.logo_url ?? null,
     isTradable: row.is_tradable,
   }));
 }

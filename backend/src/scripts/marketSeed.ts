@@ -42,6 +42,9 @@ async function main(): Promise<void> {
   for (const entry of entries) {
     const current = await instruments.findByProviderSymbol(entry.providerSymbol);
     if (current) {
+      if (!current.logo_url && entry.logoUrl) {
+        await instruments.setLogoUrl(current.id, entry.logoUrl);
+      }
       existing += 1;
       continue;
     }
@@ -59,6 +62,7 @@ async function main(): Promise<void> {
         symbol: entry.symbol,
         providerSymbol: entry.providerSymbol,
         instrumentType: entry.instrumentType,
+        logoUrl: entry.logoUrl ?? null,
       });
       inserted += 1;
       console.log(`  added ${row.symbol} (${row.provider_symbol})`);

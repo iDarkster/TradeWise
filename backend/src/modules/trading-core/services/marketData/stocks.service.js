@@ -50,6 +50,7 @@ export async function getStockList({
       name: row.name ?? row.symbol,
       sector: row.sector,
       instrumentType: row.instrument_type,
+      logoUrl: row.logo_url ?? null,
       price: row.price,
       previousClose: row.previous_close,
       change: row.change,

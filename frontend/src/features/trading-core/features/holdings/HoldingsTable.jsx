@@ -47,7 +47,7 @@ function nextSort(current, key) {
 function CompanyCell({ holding }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <InstrumentLogo symbol={holding.instrument.symbol} size={36} />
+      <InstrumentLogo symbol={holding.instrument.symbol} logoUrl={holding.instrument.logoUrl} size={36} />
       <span className="min-w-0">
         <span className="block truncate text-body font-medium text-primary">
           {holding.instrument.name ?? holding.instrument.symbol}
@@ -219,7 +219,7 @@ export function HoldingsTable({ holdings = [], selectedKey, onSelect, sparklines
                 )}
               >
                 <span className="flex min-w-0 items-center gap-3">
-                  <InstrumentLogo symbol={holding.instrument.symbol} size={32} />
+                  <InstrumentLogo symbol={holding.instrument.symbol} logoUrl={holding.instrument.logoUrl} size={32} />
                   <span className="min-w-0">
                     <span className="block truncate text-body font-medium text-primary">
                       {holding.instrument.symbol}

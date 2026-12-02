@@ -58,6 +58,14 @@ export const INDEX_SYMBOLS = [
   { symbol: 'SENSEX', providerSymbol: '^BSESN', exchange: 'BSE', name: 'SENSEX' },
 ];
 
+const EQUITY_SET = new Set(EQUITY_SYMBOLS);
+
+/** Local static logo asset path for curated seeded equities, or null. */
+export function logoUrlForSymbol(symbol) {
+  if (!symbol || !EQUITY_SET.has(symbol)) return null;
+  return `/logos/${String(symbol).replace(/&/g, 'AND')}.png`;
+}
+
 export function universe() {
   return [
     ...EQUITY_SYMBOLS.map((symbol) => ({
@@ -65,7 +73,8 @@ export function universe() {
       exchange: 'NSE',
       providerSymbol: `${symbol}.NS`,
       instrumentType: 'equity',
+      logoUrl: logoUrlForSymbol(symbol),
     })),
-    ...INDEX_SYMBOLS.map((index) => ({ ...index, instrumentType: 'index' })),
+    ...INDEX_SYMBOLS.map((index) => ({ ...index, instrumentType: 'index', logoUrl: null })),
   ];
 }

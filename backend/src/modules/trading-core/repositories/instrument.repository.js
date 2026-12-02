@@ -9,15 +9,19 @@ export function escapeLike(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
+/**
+ * @param {{ exchange: string, symbol: string, providerSymbol: string, name?: string | null, instrumentType: string, logoUrl?: string | null }} input
+ * @param {import('pg').Pool | import('pg').PoolClient} [db]
+ */
 export async function create(
-  { exchange, symbol, providerSymbol, name = null, instrumentType },
+  { exchange, symbol, providerSymbol, name = null, instrumentType, logoUrl = null },
   db = pool,
 ) {
   const { rows } = await db.query(
-    `INSERT INTO instruments (exchange, symbol, provider_symbol, name, instrument_type, is_tradable)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO instruments (exchange, symbol, provider_symbol, name, instrument_type, is_tradable, logo_url)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING ${COLUMNS}`,
-    [exchange, symbol, providerSymbol, name, instrumentType, instrumentType !== 'index'],
+    [exchange, symbol, providerSymbol, name, instrumentType, instrumentType !== 'index', logoUrl],
   );
   return rows[0];
 }
@@ -135,6 +139,7 @@ export async function applyProfile(id, profile, db = pool) {
             industry = COALESCE($4, industry),
             description = COALESCE($5, description),
             website = COALESCE($6, website),
+            logo_url = COALESCE($7, logo_url),
             profile_synced_at = now()
       WHERE id = $1
       RETURNING ${COLUMNS}`,
@@ -145,7 +150,16 @@ export async function applyProfile(id, profile, db = pool) {
       profile.industry ?? null,
       profile.description ?? null,
       profile.website ?? null,
+      profile.logoUrl ?? null,
     ],
+  );
+  return rows[0] ?? null;
+}
+
+export async function setLogoUrl(id, logoUrl, db = pool) {
+  const { rows } = await db.query(
+    `UPDATE instruments SET logo_url = $2 WHERE id = $1 RETURNING ${COLUMNS}`,
+    [id, logoUrl],
   );
   return rows[0] ?? null;
 }
@@ -251,7 +265,7 @@ export async function listStocks(
 
   const [page, totals] = await Promise.all([
     db.query(
-      `SELECT i.id, i.symbol, i.exchange, i.name, i.sector, i.instrument_type, i.currency,
+      `SELECT i.id, i.symbol, i.exchange, i.name, i.sector, i.instrument_type, i.currency, i.logo_url,
               q.price, q.previous_close, q.change, q.change_percent, q.volume,
               q.market_state, q.provider_time, q.fetched_at
          FROM instruments i

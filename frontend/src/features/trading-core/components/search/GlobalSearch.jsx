@@ -42,7 +42,7 @@ function SearchRow({ item, index, active, onSelect }) {
           active ? 'bg-pill-selected' : 'hover:bg-hover',
         )}
       >
-        <InstrumentLogo symbol={item.symbol} size={32} />
+        <InstrumentLogo symbol={item.symbol} logoUrl={item.logoUrl} size={32} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body font-medium text-primary">{item.name}</span>
           <span className="block truncate text-caption text-muted">

@@ -22,7 +22,7 @@ const SIDE_FILTERS = [
 function InstrumentCell({ trade }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <InstrumentLogo symbol={trade.instrument?.symbol} size={32} />
+      <InstrumentLogo symbol={trade.instrument?.symbol} logoUrl={trade.instrument?.logoUrl} size={32} />
       <span className="min-w-0">
         <span className="block truncate text-body font-medium text-primary">
           {trade.instrument?.name ?? trade.instrument?.symbol}

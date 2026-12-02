@@ -124,6 +124,7 @@ export async function getPosition({ userId, positionId }) {
         symbol: row.symbol,
         exchange: row.exchange,
         name: row.name,
+        logoUrl: row.logo_url ?? null,
       }),
     ),
   };
@@ -138,6 +139,7 @@ function summaryEntry(row) {
       symbol: row.symbol,
       exchange: row.exchange,
       name: row.name ?? row.symbol,
+      logoUrl: row.logo_url ?? null,
     },
     realizedPnl: row.realized_pnl,
     returnPercent: returnPercentFor(row),

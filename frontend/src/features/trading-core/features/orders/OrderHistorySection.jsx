@@ -39,7 +39,7 @@ function fiveYearsAgo() {
 function InstrumentCell({ order }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <InstrumentLogo symbol={order.instrument?.symbol} size={32} />
+      <InstrumentLogo symbol={order.instrument?.symbol} logoUrl={order.instrument?.logoUrl} size={32} />
       <span className="min-w-0">
         <span className="block truncate text-body font-medium text-primary">
           {order.instrument?.name ?? order.instrument?.symbol}

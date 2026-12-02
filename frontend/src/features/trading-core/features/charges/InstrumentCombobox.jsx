@@ -154,7 +154,7 @@ export function InstrumentCombobox({
                     index === activeIndex ? 'bg-pill-selected' : 'hover:bg-hover',
                   )}
                 >
-                  <InstrumentLogo symbol={item.symbol} size={32} />
+                  <InstrumentLogo symbol={item.symbol} logoUrl={item.logoUrl} size={32} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-body font-medium text-primary">
                       {item.name}
@@ -179,7 +179,7 @@ export function InstrumentCombobox({
         >
           {selected ? (
             <>
-              <InstrumentLogo symbol={selectedSymbol} size={32} />
+              <InstrumentLogo symbol={selectedSymbol} logoUrl={selected.logoUrl} size={32} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-body font-medium text-primary">
                   {selected.name ?? selectedSymbol}

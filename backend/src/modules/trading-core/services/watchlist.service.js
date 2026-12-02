@@ -52,6 +52,7 @@ function toInstrument(row) {
     name: row.name ?? row.symbol,
     instrumentType: row.instrument_type,
     sector: row.sector,
+    logoUrl: row.logo_url ?? null,
     isActive: row.is_active,
     isTradable: row.is_tradable,
   };

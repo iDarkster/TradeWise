@@ -18,7 +18,7 @@ import { useToast } from '../../providers/toast-context.js';
 function InstrumentCell({ order }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <InstrumentLogo symbol={order.instrument?.symbol} size={32} />
+      <InstrumentLogo symbol={order.instrument?.symbol} logoUrl={order.instrument?.logoUrl} size={32} />
       <span className="min-w-0">
         <span className="block truncate text-body font-medium text-primary">
           {order.instrument?.name ?? order.instrument?.symbol}
@@ -206,7 +206,7 @@ export function OpenOrdersSection({ onOpenOrder }) {
                 onClick={() => onOpenOrder?.(order)}
                 className="flex min-w-0 flex-1 items-center gap-3 text-left"
               >
-                <InstrumentLogo symbol={order.instrument?.symbol} size={32} />
+                <InstrumentLogo symbol={order.instrument?.symbol} logoUrl={order.instrument?.logoUrl} size={32} />
                 <span className="min-w-0">
                   <span className="block truncate text-body font-medium text-primary">
                     {order.instrument?.symbol}

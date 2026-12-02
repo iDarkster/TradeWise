@@ -114,7 +114,7 @@ export async function listItems(watchlistId, client = pool) {
   const { rows } = await client.query(
     `SELECT wi.id AS item_id, wi.added_at, wi.instrument_id,
             i.exchange, i.symbol, i.name, i.instrument_type, i.sector,
-            i.is_active, i.is_tradable, i.currency
+            i.is_active, i.is_tradable, i.currency, i.logo_url
        FROM watchlist_items wi
        JOIN instruments i ON i.id = wi.instrument_id
       WHERE wi.watchlist_id = $1
@@ -136,7 +136,7 @@ export async function findItem({ watchlistId, instrumentId }, client = pool) {
   const { rows } = await client.query(
     `SELECT wi.id AS item_id, wi.added_at, wi.instrument_id,
             i.exchange, i.symbol, i.name, i.instrument_type, i.sector,
-            i.is_active, i.is_tradable, i.currency
+            i.is_active, i.is_tradable, i.currency, i.logo_url
        FROM watchlist_items wi
        JOIN instruments i ON i.id = wi.instrument_id
       WHERE wi.watchlist_id = $1 AND wi.instrument_id = $2`,

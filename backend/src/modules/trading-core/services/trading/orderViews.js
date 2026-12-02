@@ -44,6 +44,7 @@ export function toOrderView(order, { instrument = null, trade = null } = {}) {
           symbol: instrument.symbol,
           exchange: instrument.exchange,
           name: instrument.name ?? instrument.symbol,
+          logoUrl: instrument.logoUrl ?? instrument.logo_url ?? null,
         }
       : null,
     side: order.side,
@@ -84,6 +85,7 @@ export function toTradeView(trade, instrument = null) {
           symbol: instrument.symbol,
           exchange: instrument.exchange,
           name: instrument.name ?? instrument.symbol,
+          logoUrl: instrument.logoUrl ?? instrument.logo_url ?? null,
         }
       : null,
     side: trade.side,
@@ -128,6 +130,7 @@ export function toPositionView(row) {
           symbol: row.symbol,
           exchange: row.exchange,
           name: row.name ?? row.symbol,
+          logoUrl: row.logo_url ?? null,
         }
       : { id: row.instrument_id },
     status: row.status,

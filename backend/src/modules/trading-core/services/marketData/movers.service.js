@@ -22,6 +22,7 @@ export async function getMovers({ type, limit, sparkline = false }) {
       exchange: row.exchange,
       name: row.name ?? row.symbol,
       currency: row.currency,
+      logoUrl: row.logo_url ?? null,
       price: row.price,
       change: row.change,
       changePercent: row.change_percent,

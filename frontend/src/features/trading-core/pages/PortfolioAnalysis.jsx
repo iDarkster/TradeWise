@@ -294,7 +294,7 @@ function ContributorList({ title, items }) {
                 to={instrumentPath(item.instrument)}
                 className="flex items-center gap-2 rounded-xs px-1 py-1.5 hover:bg-hover"
               >
-                <InstrumentLogo symbol={item.instrument.symbol} size={32} />
+                <InstrumentLogo symbol={item.instrument.symbol} logoUrl={item.instrument.logoUrl} size={32} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-body-s font-medium text-primary">
                     {item.instrument.symbol}

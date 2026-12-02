@@ -47,6 +47,7 @@ export async function estimateCharges({ instrumentId, side, quantity, price }) {
       symbol: instrument.symbol,
       exchange: instrument.exchange,
       name: instrument.name ?? instrument.symbol,
+      logoUrl: instrument.logo_url ?? null,
     },
     side,
     quantity,

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { cn } from '../../lib/cn.js';
 
 const SIZES = {
@@ -7,10 +8,17 @@ const SIZES = {
 };
 
 /**
- * Symbol-initials avatar for instruments. TradeWise never invents or hotlinks
- * brand logos: `logoUrl` is only used when the API actually supplies one.
+ * Instrument brand avatar with symbol-initials fallback.
+ * `logoUrl` is only used when the API supplies one.
  */
 export function InstrumentLogo({ symbol = '', logoUrl = null, size = 32, className }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [logoUrl]);
+
+  const showImage = Boolean(logoUrl && !failed);
   const initials =
     String(symbol)
       .replace(/[^A-Za-z0-9]/g, '')
@@ -22,13 +30,24 @@ export function InstrumentLogo({ symbol = '', logoUrl = null, size = 32, classNa
     <span
       aria-hidden="true"
       className={cn(
-        'inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-sm border border-default bg-surface-2 font-semibold text-secondary',
+        'inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-sm border border-default font-semibold text-secondary',
+        !showImage && 'bg-surface-2',
         styles.box,
         styles.text,
         className,
       )}
+      style={showImage ? { backgroundColor: '#ffffff' } : undefined}
     >
-      {logoUrl ? <img src={logoUrl} alt="" className="h-full w-full object-cover" /> : initials}
+      {showImage ? (
+        <img
+          src={logoUrl}
+          alt=""
+          className="h-full w-full object-cover"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        initials
+      )}
     </span>
   );
 }

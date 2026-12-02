@@ -69,7 +69,7 @@ export async function listWithQuantity(userId, client = pool) {
     `SELECT h.id, h.user_id, h.instrument_id, h.quantity, h.reserved_quantity,
             h.invested_amount, h.buy_charges_basis, h.current_position_id,
             h.created_at, h.updated_at,
-            i.symbol, i.exchange, i.name, i.sector, i.currency,
+            i.symbol, i.exchange, i.name, i.sector, i.currency, i.logo_url,
             p.opened_at AS position_opened_at
        FROM holdings h
        JOIN instruments i ON i.id = h.instrument_id
@@ -90,7 +90,7 @@ export async function findWithQuantityForInstrument(userId, instrumentId, client
     `SELECT h.id, h.user_id, h.instrument_id, h.quantity, h.reserved_quantity,
             h.invested_amount, h.buy_charges_basis, h.current_position_id,
             h.created_at, h.updated_at,
-            i.symbol, i.exchange, i.name, i.sector, i.currency,
+            i.symbol, i.exchange, i.name, i.sector, i.currency, i.logo_url,
             p.opened_at AS position_opened_at
        FROM holdings h
        JOIN instruments i ON i.id = h.instrument_id

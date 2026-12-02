@@ -23,6 +23,7 @@ export function toInstrumentSummary(row) {
     sector: row.sector,
     industry: row.industry,
     currency: row.currency,
+    logoUrl: row.logo_url ?? null,
     isActive: row.is_active,
     isTradable: row.is_tradable,
     profileSyncedAt: row.profile_synced_at,

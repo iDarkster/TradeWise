@@ -85,7 +85,7 @@ const MOVERS_ORDER = {
 export async function movers({ type, limit }, db = pool) {
   const order = MOVERS_ORDER[type] ?? MOVERS_ORDER.gainers;
   const { rows } = await db.query(
-    `SELECT i.id AS instrument_id, i.symbol, i.exchange, i.name, i.currency,
+    `SELECT i.id AS instrument_id, i.symbol, i.exchange, i.name, i.currency, i.logo_url,
             q.price, q.previous_close, q.open, q.high, q.low, q.change,
             q.change_percent, q.volume, q.market_state, q.provider_time,
             q.fetched_at, q.source, q.updated_at

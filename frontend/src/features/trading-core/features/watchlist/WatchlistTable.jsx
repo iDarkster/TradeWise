@@ -61,6 +61,7 @@ function CompanyCell({ item }) {
     <div className="flex min-w-0 items-center gap-3">
       <InstrumentLogo
         symbol={item.instrument.symbol}
+        logoUrl={item.instrument.logoUrl}
         size={36}
         className={cn(inactive && 'opacity-60')}
       />
@@ -292,7 +293,12 @@ export function WatchlistTable({
                 )}
               >
                 <span className="flex min-w-0 flex-1 items-center gap-2">
-                  <InstrumentLogo symbol={item.instrument.symbol} size={32} className="shrink-0" />
+                  <InstrumentLogo
+                    symbol={item.instrument.symbol}
+                    logoUrl={item.instrument.logoUrl}
+                    size={32}
+                    className="shrink-0"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-body font-medium text-primary">
                       {item.instrument.symbol}

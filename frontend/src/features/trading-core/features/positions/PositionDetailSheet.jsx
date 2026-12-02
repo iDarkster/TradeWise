@@ -130,7 +130,7 @@ export function PositionDetailSheet({ positionId, open, onClose, onViewOrder }) 
       {position ? (
         <div className="space-y-5">
           <div className="flex items-center gap-3">
-            <InstrumentLogo symbol={position.instrument?.symbol} size={40} />
+            <InstrumentLogo symbol={position.instrument?.symbol} logoUrl={position.instrument?.logoUrl} size={40} />
             <div className="min-w-0">
               <p className="truncate text-body font-semibold text-primary">
                 {position.instrument?.name ?? position.instrument?.symbol}

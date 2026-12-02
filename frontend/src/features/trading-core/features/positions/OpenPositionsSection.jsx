@@ -38,7 +38,7 @@ const SORTERS = {
 function InstrumentCell({ position }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <InstrumentLogo symbol={position.instrument?.symbol} size={32} />
+      <InstrumentLogo symbol={position.instrument?.symbol} logoUrl={position.instrument?.logoUrl} size={32} />
       <span className="min-w-0">
         <span className="block truncate text-body font-medium text-primary">
           {position.instrument?.name ?? position.instrument?.symbol}

@@ -47,7 +47,7 @@ export async function findById(id, client = pool) {
 
 export async function findByIdForUser(id, userId, client = pool) {
   const { rows } = await client.query(
-    `SELECT p.*, i.symbol, i.exchange, i.name, ${HOLDING_DAYS_SQL}
+    `SELECT p.*, i.symbol, i.exchange, i.name, i.logo_url, ${HOLDING_DAYS_SQL}
        FROM positions p
        JOIN instruments i ON i.id = p.instrument_id
       WHERE p.id = $1 AND p.user_id = $2`,
@@ -151,7 +151,7 @@ export async function list(
 
   const { rows } = await client.query(
     // p.* keeps the join unambiguous (instruments also has id/name columns).
-    `SELECT p.*, i.symbol, i.exchange, i.name, i.sector, i.currency,
+    `SELECT p.*, i.symbol, i.exchange, i.name, i.sector, i.currency, i.logo_url,
             ${HOLDING_DAYS_SQL}
        FROM positions p
        JOIN instruments i ON i.id = p.instrument_id
@@ -201,7 +201,7 @@ export async function summaryForUser(userId, client = pool) {
 export async function bestClosedForUser(userId, direction, client = pool) {
   const order = direction === 'worst' ? 'ASC' : 'DESC';
   const { rows } = await client.query(
-    `SELECT p.*, i.symbol, i.exchange, i.name
+    `SELECT p.*, i.symbol, i.exchange, i.name, i.logo_url
        FROM positions p
        JOIN instruments i ON i.id = p.instrument_id
       WHERE p.user_id = $1 AND p.status = 'CLOSED'
