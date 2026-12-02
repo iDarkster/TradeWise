@@ -87,7 +87,14 @@ export function GoogleAuthSection({
   )?.trim();
 
   const buttonHostRef = useRef<HTMLDivElement>(null);
+  const renderedWidthRef = useRef<number | null>(null);
+  const renderedDarkModeRef = useRef<boolean | null>(null);
   const [gisReady, setGisReady] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() =>
+    typeof document !== "undefined"
+      ? document.documentElement.getAttribute("data-theme") === "dark"
+      : false,
+  );
   const [isVerifying, setIsVerifying] = useState(false);
   const [pendingSignup, setPendingSignup] = useState<PendingGoogleSignup | null>(
     null,
@@ -128,6 +135,42 @@ export function GoogleAuthSection({
     [onAuthenticated, onError],
   );
 
+  const renderGisButton = useCallback(
+    (darkMode: boolean) => {
+      const gis = window.google?.accounts?.id;
+      const host = buttonHostRef.current;
+      if (!gis || !host) return;
+
+      const width = Math.max(200, Math.min(Math.floor(host.clientWidth || 360), 400));
+      renderedWidthRef.current = width;
+      renderedDarkModeRef.current = darkMode;
+      host.innerHTML = "";
+      gis.renderButton(host, {
+        theme: darkMode ? "filled_black" : "outline",
+        size: "large",
+        text: mode === "register" ? "signup_with" : "continue_with",
+        width,
+      });
+    },
+    [mode],
+  );
+
+  useEffect(() => {
+    if (typeof document === "undefined" || typeof MutationObserver === "undefined") {
+      return;
+    }
+    const syncTheme = () => {
+      setIsDarkMode(document.documentElement.getAttribute("data-theme") === "dark");
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!clientId || pendingSignup) return;
 
@@ -154,13 +197,9 @@ export function GoogleAuthSection({
             }
           },
         });
-        host.innerHTML = "";
-        gis.renderButton(host, {
-          theme: "outline",
-          size: "large",
-          text: mode === "register" ? "signup_with" : "continue_with",
-          width: Math.min(host.clientWidth || 360, 400),
-        });
+        renderGisButton(
+          document.documentElement.getAttribute("data-theme") === "dark",
+        );
         setGisReady(true);
       } catch {
         if (!cancelled) {
@@ -174,7 +213,28 @@ export function GoogleAuthSection({
     return () => {
       cancelled = true;
     };
-  }, [clientId, handleGoogleCredential, mode, pendingSignup]);
+  }, [clientId, handleGoogleCredential, pendingSignup, renderGisButton]);
+
+  useEffect(() => {
+    if (!gisReady || pendingSignup) return;
+    if (renderedDarkModeRef.current === isDarkMode) return;
+    renderGisButton(isDarkMode);
+  }, [gisReady, isDarkMode, pendingSignup, renderGisButton]);
+
+  useEffect(() => {
+    if (!gisReady || pendingSignup || typeof ResizeObserver === "undefined") return;
+    const host = buttonHostRef.current;
+    if (!host) return;
+
+    const observer = new ResizeObserver(() => {
+      const nextWidth = Math.max(200, Math.min(Math.floor(host.clientWidth || 360), 400));
+      if (nextWidth !== renderedWidthRef.current) {
+        renderGisButton(isDarkMode);
+      }
+    });
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [gisReady, isDarkMode, pendingSignup, renderGisButton]);
 
   const handleCompleteSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -326,7 +386,16 @@ export function GoogleAuthSection({
           <div
             ref={buttonHostRef}
             data-testid="google-signin-button-host"
-            style={{ width: "100%", display: "flex", justifyContent: "center", minHeight: 40 }}
+            style={{
+              width: "100%",
+              maxWidth: "100%",
+              overflow: "hidden",
+              borderRadius: "4px",
+              colorScheme: "light",
+              display: "flex",
+              justifyContent: "center",
+              minHeight: 40,
+            }}
           />
           {!gisReady && (
             <Button
